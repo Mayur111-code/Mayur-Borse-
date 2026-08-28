@@ -88,7 +88,7 @@ export default function Contact() {
         )}
       </AnimatePresence>
 
-      <section id="contact" ref={ref} className="relative py-20 lg:py-28">
+      <section id="contact" ref={ref} className="relative overflow-hidden py-16 sm:py-20 lg:py-28">
         <div className="pointer-events-none absolute inset-0 -z-10">
           <div className="absolute left-0 bottom-10 h-72 w-72 animate-blob rounded-full bg-acc-alt/10 blur-3xl" />
           <div className="absolute right-10 top-16 h-64 w-64 animate-blob rounded-full bg-accent/10 blur-3xl [animation-delay:3s]" />

@@ -11,7 +11,7 @@ const idChips = ["React", "Node.js", "Express", "MongoDB", "REST API", "Git", "T
 
 export default function About() {
   return (
-    <section id="about" className="relative py-20 lg:py-28">
+    <section id="about" className="relative overflow-hidden py-20 lg:py-28">
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute right-0 top-1/3 h-72 w-72 animate-blob rounded-full bg-accent/10 blur-3xl" />
       </div>

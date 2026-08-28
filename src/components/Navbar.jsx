@@ -38,6 +38,14 @@ export default function Navbar() {
     return () => observer.disconnect();
   }, []);
 
+  // Lock body scroll while the mobile menu is open
+  useEffect(() => {
+    document.body.style.overflow = isOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
+
   const scrollToSection = (id) => {
     const section = document.getElementById(id);
     if (section) {
@@ -61,20 +69,20 @@ export default function Navbar() {
         className={`container-px mx-auto max-w-7xl transition-all duration-300 ${
           scrolled
             ? "rounded-2xl border border-ink/[0.06] bg-white/75 py-2.5 shadow-card backdrop-blur-xl"
-            : "bg-transparent py-4"
+            : "bg-transparent py-3.5"
         }`}
       >
-        <div className="flex items-center justify-between px-1">
+        <div className="flex items-center justify-between safe-pad-x">
           {/* Logo */}
           <button
             onClick={() => scrollToSection("home")}
-            className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
+            className="flex shrink-0 items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
             aria-label="Go to home"
           >
             <motion.img
               whileHover={{ scale: 1.06, rotate: -2 }}
               whileTap={{ scale: 0.95 }}
-              className="h-9 w-auto cursor-pointer object-contain"
+              className="h-8 w-auto cursor-pointer object-contain sm:h-9"
               src="/assets/mylogo.png"
               alt="Mayur Borse logo"
             />
@@ -119,10 +127,11 @@ export default function Navbar() {
 
           {/* Mobile hamburger */}
           <button
-            className="lg:hidden flex h-10 w-10 items-center justify-center rounded-xl border border-ink/10 bg-white/70 text-2xl backdrop-blur transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="lg:hidden flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-ink/10 bg-white/70 text-xl backdrop-blur transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             onClick={() => setIsOpen(!isOpen)}
             aria-label={isOpen ? "Close menu" : "Open menu"}
             aria-expanded={isOpen}
+            aria-controls="mobile-menu"
           >
             {isOpen ? <HiX /> : <HiOutlineMenu />}
           </button>
@@ -145,24 +154,28 @@ export default function Navbar() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            id="mobile-menu"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", stiffness: 300, damping: 32 }}
-            className="lg:hidden fixed right-0 top-0 z-50 flex h-full w-[80%] max-w-xs flex-col bg-white shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            className="lg:hidden fixed right-0 top-0 z-50 flex h-[100dvh] w-[85%] max-w-xs flex-col bg-white shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-ink/5 px-6 py-5">
+            <div className="flex items-center justify-between border-b border-ink/5 safe-pad-x py-4">
               <img src="/assets/mylogo.png" alt="Mayur Borse logo" className="h-8 object-contain" />
               <button
                 onClick={() => setIsOpen(false)}
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-ink/10 text-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="flex h-11 w-11 items-center justify-center rounded-xl border border-ink/10 text-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 aria-label="Close menu"
               >
                 <HiX />
               </button>
             </div>
 
-            <ul className="flex flex-1 flex-col gap-2 px-6 py-8">
+            <ul className="flex flex-1 flex-col gap-2 overflow-y-auto px-6 py-6">
               {NAV_LINKS.map((link, i) => (
                 <motion.li
                   key={link.id}
@@ -172,7 +185,7 @@ export default function Navbar() {
                 >
                   <button
                     onClick={() => scrollToSection(link.id)}
-                    className={`w-full rounded-xl px-4 py-3 text-left text-base font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    className={`w-full rounded-xl px-4 py-3.5 text-left text-base font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                       active === link.id ? "bg-accent/10 text-accent" : "text-ink hover:bg-ink/5"
                     }`}
                   >
@@ -182,11 +195,11 @@ export default function Navbar() {
               ))}
             </ul>
 
-            <div className="border-t border-ink/5 px-6 py-6">
+            <div className="border-t border-ink/5 safe-pad-x py-5">
               <a
                 href={RESUME_PATH}
                 download
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3.5 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 Download Resume <TbDownload size={15} />
               </a>
@@ -198,7 +211,7 @@ export default function Navbar() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-ink/10 text-ink/70 transition-colors hover:border-accent hover:text-accent"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/10 text-ink/70 transition-colors hover:border-accent hover:text-accent"
                   >
                     <Icon />
                   </a>

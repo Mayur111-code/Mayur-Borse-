@@ -7,6 +7,14 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* Hard root-level guard against horizontal overflow.
+       `clip` (vs hidden) keeps `position: fixed` elements working normally. */
+    overflow-x: clip;
+  }
+
+  html,
+  body {
+    max-width: 100%;
   }
 
   :root {
@@ -14,8 +22,25 @@
   }
 
   body {
-    @apply bg-white text-ink font-sora antialiased overflow-x-hidden;
+    @apply bg-white text-ink font-sora antialiased;
     text-rendering: optimizeLegibility;
+    overflow-x: clip;
+    min-height: 100vh;
+  }
+
+  /* Images and media never exceed the viewport */
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Allow flexible flo-intro grids to shrink without overflowing */
+  .grid,
+  .flex {
+    min-width: 0;
   }
 
   section[id],
@@ -50,11 +75,19 @@
 
 @layer components {
   .container-px {
-    @apply px-6 sm:px-8 lg:px-14 xl:px-24;
+    @apply px-5 sm:px-8 lg:px-14 xl:px-24;
   }
 
   .section-shell {
     @apply container-px mx-auto max-w-7xl;
+  }
+
+  /* Fluid hero heading that never overflows on small screens */
+  .heading-hero {
+    font-size: clamp(2rem, 8.5vw, 4.25rem);
+    line-height: 1.1;
+    @apply font-grotesk font-bold tracking-tight;
+    overflow-wrap: anywhere;
   }
 
   .section-eyebrow {
@@ -63,6 +96,7 @@
 
   .heading-2xl {
     @apply font-grotesk text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl;
+    overflow-wrap: anywhere;
   }
 
   .btn-primary {
@@ -71,6 +105,12 @@
 
   .btn-ghost {
     @apply relative inline-flex items-center justify-center gap-2 rounded-full border border-ink/15 bg-white/70 px-7 py-3.5 text-sm font-semibold text-ink backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-accent hover:text-accent hover:shadow-card active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2;
+  }
+
+  /* Comfortable tap targets with safe-area awareness for the fixed navbar */
+  .safe-pad-x {
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
   }
 
   .glass-card {
@@ -110,5 +150,24 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Mobile: calm decorative motion so floats/jitters never cause overflow or jank */
+@media (max-width: 640px) {
+  .animate-blob,
+  .animate-float,
+  .animate-float-slow,
+  .animate-marquee {
+    animation-duration: 12s !important;
+  }
+
+  .animate-blob {
+    animation: none !important;
+  }
+
+  /* Keep floating transforms tiny on small screens */
+  .animate-float {
+    transform: translateY(-4px);
   }
 }
