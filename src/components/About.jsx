@@ -27,7 +27,7 @@ export default function About() {
         >
           <div className="absolute inset-0 -z-10 translate-x-5 translate-y-5 rounded-3xl border-2 border-dashed border-accent/30" />
           <img
-            src="/assets/about-me.svg"
+            src="/assets/about-me.png"
             alt="About Me illustration"
             loading="lazy"
             className="h-auto w-full rounded-3xl object-contain"
