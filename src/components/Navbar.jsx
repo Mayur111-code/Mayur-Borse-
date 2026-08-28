@@ -1,131 +1,213 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { TbDownload } from "react-icons/tb";
 import { HiOutlineMenu, HiX } from "react-icons/hi";
+import { RESUME_PATH, socials } from "../data";
+
+const NAV_LINKS = [
+  { id: "home", label: "Home" },
+  { id: "about", label: "About" },
+  { id: "skills", label: "Skills" },
+  { id: "projects", label: "Projects" },
+  { id: "contact", label: "Contact" },
+];
 
 export default function Navbar() {
-  const [hasShadow, setHasShadow] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState("home");
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setHasShadow(window.scrollY > 0);
-    };
-
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => setScrolled(window.scrollY > 24);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const sections = NAV_LINKS.map((l) => document.getElementById(l.id)).filter(Boolean);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px", threshold: 0 }
+    );
+    sections.forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
   }, []);
 
   const scrollToSection = (id) => {
     const section = document.getElementById(id);
     if (section) {
-      window.scrollTo({
-        top: section.offsetTop - 110,
-        behavior: "smooth",
-      });
+      const offset = id === "home" ? 0 : 84;
+      const top = section.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top, behavior: "smooth" });
     }
     setIsOpen(false);
   };
 
   return (
-    <motion.nav
-      initial={{ y: -100, opacity: 0 }}
+    <motion.header
+      initial={{ y: -90, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5 }}
-      className={`fixed lg:px-28 px-5 top-0 left-0 w-full z-50 bg-white p-5 transition-shadow duration-300 ${hasShadow ? "shadow-md" : "shadow-none"
-        }`}
+      transition={{ duration: 0.6, ease: "easeOut", delay: 0.1 }}
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+        scrolled ? "pt-3" : "pt-4"
+      }`}
     >
-      <div className="container mx-auto flex justify-between items-center">
-        <motion.img
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.9 }}
-          onClick={() => scrollToSection("home")}
-          className="h-9 cursor-pointer"
-          src="/assets/mylogo.png"
-          alt="Logo"
-        />
+      <nav
+        className={`container-px mx-auto max-w-7xl transition-all duration-300 ${
+          scrolled
+            ? "rounded-2xl border border-ink/[0.06] bg-white/75 py-2.5 shadow-card backdrop-blur-xl"
+            : "bg-transparent py-4"
+        }`}
+      >
+        <div className="flex items-center justify-between px-1">
+          {/* Logo */}
+          <button
+            onClick={() => scrollToSection("home")}
+            className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
+            aria-label="Go to home"
+          >
+            <motion.img
+              whileHover={{ scale: 1.06, rotate: -2 }}
+              whileTap={{ scale: 0.95 }}
+              className="h-9 w-auto cursor-pointer object-contain"
+              src="/assets/mylogo.png"
+              alt="Mayur Borse logo"
+            />
+          </button>
 
-        <ul className="hidden lg:flex items-center gap-x-7 font-semibold">
-          {["about", "skills", "projects", "contact"].map((section) => (
-            <motion.li
-              key={section}
-              className="group"
-              whileHover={{ scale: 1.1 }}
+          {/* Desktop links */}
+          <ul className="hidden lg:flex items-center gap-1 font-semibold text-sm">
+            {NAV_LINKS.map((link) => {
+              const isActive = active === link.id;
+              return (
+                <li key={link.id}>
+                  <button
+                    onClick={() => scrollToSection(link.id)}
+                    className={`relative rounded-full px-4 py-2 transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                      isActive ? "text-accent" : "text-ink/70 hover:text-ink"
+                    }`}
+                  >
+                    {link.label}
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-active"
+                        className="absolute inset-0 -z-10 rounded-full bg-accent/10"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      />
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+
+          {/* Desktop right actions */}
+          <div className="hidden lg:flex items-center gap-3">
+            <a
+              href={RESUME_PATH}
+              download
+              className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white px-5 py-2.5 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:border-accent hover:text-accent hover:shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <button onClick={() => scrollToSection(section)}>
-                {section.charAt(0).toUpperCase() + section.slice(1)}
-              </button>
-              <motion.span
-                className="w-0 transition-all duration-300 group-hover:w-full h-[2px] bg-black flex"
-                layout
-              ></motion.span>
-            </motion.li>
-          ))}
-        </ul>
+              Resume <TbDownload size={15} />
+            </a>
+          </div>
 
-        <motion.a
-          href="assets/resume.pdf"
-          className="hidden relative lg:inline-block px-4 py-2 font-medium group"
-        >
-          <span className="absolute inset-0 w-full h-full transition duration-200 ease-out transform translate-x-1 translate-y-1 bg-black group-hover:-translate-x-0 group-hover:-translate-y-0"></span>
-          <span className="absolute inset-0 w-full h-full bg-white border-2 border-black group-hover:bg-black"></span>
-          <span className="relative text-black group-hover:text-white flex items-center gap-x-3">
-            Resume <TbDownload size={16} />
-          </span>
-        </motion.a>
+          {/* Mobile hamburger */}
+          <button
+            className="lg:hidden flex h-10 w-10 items-center justify-center rounded-xl border border-ink/10 bg-white/70 text-2xl backdrop-blur transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            onClick={() => setIsOpen(!isOpen)}
+            aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isOpen}
+          >
+            {isOpen ? <HiX /> : <HiOutlineMenu />}
+          </button>
+        </div>
+      </nav>
 
-        <motion.button
-          className="lg:hidden text-2xl"
-          onClick={() => setIsOpen(!isOpen)}
-          whileHover={{ scale: 1.2 }}
-        >
-          {isOpen ? <HiX /> : <HiOutlineMenu />}
-        </motion.button>
-      </div>
-
-      {/* Mobile Menu */}
+      {/* Mobile menu */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ y: "-100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "-100%" }}
-            transition={{ duration: 0.3 }}
-            className="lg:hidden fixed top-0 right-0 h-full w-full bg-white shadow"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="lg:hidden fixed inset-0 z-40 bg-ink/30 backdrop-blur-sm"
+            onClick={() => setIsOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "spring", stiffness: 300, damping: 32 }}
+            className="lg:hidden fixed right-0 top-0 z-50 flex h-full w-[80%] max-w-xs flex-col bg-white shadow-2xl"
           >
-            <button
-              className="absolute top-5 right-5 text-2xl"
-              onClick={() => setIsOpen(false)}
-            >
-              <HiX />
-            </button>
-            <ul className="flex flex-col items-start ml-16 mt-28 h-full gap-y-6 font-semibold">
-              {["about", "skills", "projects", "contact"].map((section) => (
+            <div className="flex items-center justify-between border-b border-ink/5 px-6 py-5">
+              <img src="/assets/mylogo.png" alt="Mayur Borse logo" className="h-8 object-contain" />
+              <button
+                onClick={() => setIsOpen(false)}
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-ink/10 text-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                aria-label="Close menu"
+              >
+                <HiX />
+              </button>
+            </div>
+
+            <ul className="flex flex-1 flex-col gap-2 px-6 py-8">
+              {NAV_LINKS.map((link, i) => (
                 <motion.li
-                  key={section}
-                  className="border-b"
-                  whileHover={{ scale: 1.1 }}
+                  key={link.id}
+                  initial={{ opacity: 0, x: 24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.08 * i + 0.1 }}
                 >
-                  <button onClick={() => scrollToSection(section)}>
-                    {section.charAt(0).toUpperCase() + section.slice(1)}
+                  <button
+                    onClick={() => scrollToSection(link.id)}
+                    className={`w-full rounded-xl px-4 py-3 text-left text-base font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                      active === link.id ? "bg-accent/10 text-accent" : "text-ink hover:bg-ink/5"
+                    }`}
+                  >
+                    {link.label}
                   </button>
                 </motion.li>
               ))}
-              <motion.a
-                href="assets/resume.pdf"
-                className="relative inline-block px-4 py-2 font-semibold group"
-                whileHover={{ scale: 1.1 }}
-              >
-                <span className="absolute inset-0 w-full h-full transition duration-200 ease-out transform translate-x-1 translate-y-1 bg-black group-hover:-translate-x-0 group-hover:-translate-y-0"></span>
-                <span className="absolute inset-0 w-full h-full bg-white border-2 border-black group-hover:bg-black"></span>
-                <span className="relative text-black group-hover:text-white flex items-center gap-x-3">
-                  Resume <TbDownload size={16} />
-                </span>
-              </motion.a>
             </ul>
+
+            <div className="border-t border-ink/5 px-6 py-6">
+              <a
+                href={RESUME_PATH}
+                download
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                Download Resume <TbDownload size={15} />
+              </a>
+              <div className="mt-5 flex items-center justify-center gap-3">
+                {socials.map(({ Icon, link, label }, i) => (
+                  <a
+                    key={i}
+                    href={link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-ink/10 text-ink/70 transition-colors hover:border-accent hover:text-accent"
+                  >
+                    <Icon />
+                  </a>
+                ))}
+              </div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.nav>
+    </motion.header>
   );
 }
