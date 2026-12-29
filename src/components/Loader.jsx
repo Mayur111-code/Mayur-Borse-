@@ -40,9 +40,8 @@ export default function Loader() {
             >
               <defs>
                 <linearGradient id="loaderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#6366f1" />
-                  <stop offset="50%" stopColor="#a855f7" />
-                  <stop offset="100%" stopColor="#22d3ee" />
+                  <stop offset="0%" stopColor="#2E5BFF" />
+                  <stop offset="100%" stopColor="#6E8DFF" />
                 </linearGradient>
               </defs>
               <circle

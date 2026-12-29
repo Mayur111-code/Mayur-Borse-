@@ -1,210 +1,227 @@
-import { useRef } from "react";
 import { motion } from "framer-motion";
-import { TypeAnimation } from "react-type-animation";
-import { FiArrowRight, FiMail, FiDownload, FiChevronDown } from "react-icons/fi";
-import { socials, RESUME_PATH } from "../data";
+import PropTypes from "prop-types";
+import { FiArrowDownRight, FiArrowUpRight, FiDownload } from "react-icons/fi";
+import { HiOutlineSparkles } from "react-icons/hi2";
 import Marquee from "../components/Marquee";
+import { IDENTITY, SOCIALS, RESUME_PATH } from "../data";
+import { TextReveal } from "../utils/motion";
 
-const container = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.2 } },
-};
-const fadeUp = {
-  hidden: { opacity: 0, y: 26 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } },
-};
+/* Hero entrance waits for the loader (~2.2s) to finish */
+const EASE = [0.22, 1, 0.36, 1];
+const BASE_DELAY = 2.25;
 
-const heroMarquee = [
-  "React.js", "Node.js", "Express.js", "MongoDB", "REST APIs",
-  "Tailwind CSS", "JavaScript", "MERN Stack", "Cloud Deployment", "UI/UX Design",
+const MARQUEE_ITEMS = [
+  "React",
+  "Next.js",
+  "Node.js",
+  "TypeScript",
+  "MongoDB",
+  "PostgreSQL",
+  "Express",
+  "Tailwind CSS",
+  "REST APIs",
+  "AI Integration",
+  "Vercel",
+  "Firebase",
 ];
 
-export default function Home() {
-  const glowRef = useRef(null);
+const STACK_CHIPS = ["React", "Next.js", "Node.js", "MongoDB"];
 
-  const handleMouseMove = (e) => {
-    if (!glowRef.current || !window.matchMedia("(pointer: fine)").matches) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    glowRef.current.style.background = `radial-gradient(600px circle at ${e.clientX - rect.left}px ${e.clientY - rect.top}px, rgba(99,102,241,0.08), transparent 60%)`;
-  };
-
-  const scrollToNext = () => {
-    document.getElementById("about")?.scrollIntoView({ behavior: "smooth" });
-  };
-
+function SocialButton({ label, url, icon: Icon }) {
   return (
-    <section
-      id="home"
-      className="relative overflow-hidden pt-24 sm:pt-28 lg:pt-36"
-      onMouseMove={handleMouseMove}
+    <a
+      href={url}
+      target={url.startsWith("http") ? "_blank" : undefined}
+      rel={url.startsWith("http") ? "noopener noreferrer" : undefined}
+      aria-label={label}
+      className="group inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white px-4 py-2.5 text-xs font-semibold text-ink/70 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent hover:text-accent hover:shadow-card"
     >
-      {/* Mouse-following glow */}
-      <div ref={glowRef} className="pointer-events-none absolute inset-0 -z-10" />
+      {Icon && <Icon className="size-4" aria-hidden="true" />}
+      <span>{label}</span>
+      <FiArrowUpRight className="size-3 opacity-0 transition-all duration-300 group-hover:opacity-100" aria-hidden="true" />
+    </a>
+  );
+}
 
-      {/* Background decor (confined & mobile-scaled) */}
-      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute inset-0 bg-grid opacity-40 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent)]" />
-        <div className="absolute -left-16 top-10 h-52 w-52 animate-blob rounded-full bg-accent/20 blur-3xl sm:-left-24 sm:h-72 sm:w-72" />
-        <div className="absolute -right-16 top-40 h-60 w-60 animate-blob rounded-full bg-purple-300/30 blur-3xl [animation-delay:4s] sm:right-0 sm:h-80 sm:w-80" />
-        <div className="absolute bottom-0 left-1/4 hidden h-56 w-56 animate-blob rounded-full bg-acc-alt/20 blur-3xl [animation-delay:8s] sm:block sm:left-1/3 sm:h-64 sm:w-64" />
+export default function Home() {
+  return (
+    <section id="home" className="relative overflow-hidden bg-white pt-32 pb-10 sm:pt-36 lg:pt-40" aria-label="Introduction">
+      {/* Background: faint grid + two soft accent blobs */}
+      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <div className="absolute inset-0 bg-grid [mask-image:radial-gradient(ellipse_70%_60%_at_50%_35%,black,transparent)]" />
+        <div className="absolute -top-24 right-[-8%] h-[26rem] w-[26rem] rounded-full bg-accent/[0.10] blur-[110px] animate-blob" />
+        <div className="absolute bottom-[-12%] left-[-10%] h-[22rem] w-[22rem] rounded-full bg-accent/[0.07] blur-[120px] animate-blob [animation-delay:-6s]" />
       </div>
 
-      <div className="section-shell grid min-w-0 items-center gap-10 pb-14 text-center lg:grid-cols-2 lg:gap-8 lg:pb-12 lg:text-left sm:gap-12">
-        {/* Left - intro */}
-        <motion.div
-          variants={container}
-          initial="hidden"
-          animate="visible"
-          className="relative min-w-0"
-        >
-          <motion.div variants={fadeUp} className="mb-6 inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/5 px-4 py-1.5 text-xs font-semibold text-accent">
-            <span className="relative flex h-2 w-2 shrink-0">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-            </span>
-            <span className="whitespace-nowrap">Available for Work</span>
-          </motion.div>
-
-          <motion.h1 variants={fadeUp} className="heading-hero mx-auto max-w-xl lg:mx-0">
-            <span className="block text-ink/80">Hello, I&apos;m</span>
-            <span className="block text-gradient">
-              <TypeAnimation
-                sequence={[
-                  "Mayur Borse",
-                  2400,
-                  "a Full-Stack Dev",
-                  2400,
-                  "a MERN Developer",
-                  2400,
-                ]}
-                speed={40}
-                repeat={Infinity}
-                cursor={false}
-              />
-            </span>
-            <span className="block text-ink/80">
-              I build for the <span className="text-ink">web</span>.
-            </span>
-          </motion.h1>
-
-          <motion.p variants={fadeUp} className="mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-zinc-500 sm:text-base lg:mx-0 lg:text-lg">
-            I specialize in building modern, clean, and efficient full-stack web
-            experiences with the <span className="font-semibold text-ink">MERN stack</span> —
-            crafting smooth UI, optimized backend logic, and seamless user journeys
-            from idea to production.
-          </motion.p>
-
-          <motion.div variants={fadeUp} className="mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-            <a href="#projects" className="btn-primary group w-full overflow-hidden px-6 sm:w-auto">
-              <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-              View My Work
-              <FiArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
-            </a>
-            <a href="#contact" className="btn-ghost group w-full px-6 sm:w-auto">
-              <FiMail className="transition-transform duration-300 group-hover:-translate-y-0.5" />
-              Let&apos;s Work Together
-            </a>
-            <a
-              href={RESUME_PATH}
-              download
-              className="btn-ghost w-full !px-6 sm:w-auto"
-              aria-label="Download resume"
+      <div className="section-shell">
+        <div className="grid items-center gap-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 xl:gap-16">
+          {/* ------------------------------- Copy ------------------------------- */}
+          <div className="min-w-0">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: BASE_DELAY, ease: EASE }}
+              className="inline-flex items-center gap-2.5 rounded-full border border-ink/[0.08] bg-white/70 py-1.5 pl-2 pr-4 shadow-card backdrop-blur"
             >
-              <FiDownload className="transition-transform duration-300 group-hover:-translate-y-0.5" />
-              Resume
-            </a>
-          </motion.div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.14em] text-white">
+                <span className="relative flex size-1.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-70" />
+                  <span className="relative inline-flex size-1.5 rounded-full bg-white" />
+                </span>
+                Open to work
+              </span>
+              <span className="text-xs font-medium text-ink/60">Full-Stack Developer & Founder</span>
+            </motion.div>
 
-          {/* Socials */}
-          <motion.div variants={fadeUp} className="mt-10 flex items-center justify-center gap-3 lg:justify-start">
-            <span className="hidden text-xs font-medium uppercase tracking-widest text-zinc-400 sm:inline">Find me</span>
-            <span className="hidden h-px w-8 bg-zinc-300 sm:block" />
-            <div className="flex items-center gap-2">
-              {socials.map(({ Icon, link, label }, i) => (
-                <motion.a
-                  key={i}
-                  href={link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  whileHover={{ y: -3, scale: 1.05 }}
-                  whileTap={{ scale: 0.94 }}
-                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-ink/10 bg-white/70 text-ink/70 backdrop-blur transition-colors duration-300 hover:border-accent hover:bg-accent hover:text-white"
-                >
-                  <Icon className="h-[18px] w-[18px]" />
-                </motion.a>
+            <h1 className="mt-7 heading-hero text-ink">
+              <TextReveal text="Building Digital" delay={BASE_DELAY + 0.1} />
+              <br className="hidden sm:block" />
+              <TextReveal text="Products That Make" delay={BASE_DELAY + 0.22} className="block sm:inline" />{" "}
+              <TextReveal text="a Difference." delay={BASE_DELAY + 0.34} wordClassName="text-serif-accent" />
+            </h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: BASE_DELAY + 0.5, ease: EASE }}
+              className="mt-6 max-w-xl text-[1.02rem] leading-relaxed text-ink/60 sm:text-lg"
+            >
+              I&apos;m <span className="font-semibold text-ink">Mayur Borse</span>, a Full-Stack Developer and Founder
+              passionate about building scalable applications, intelligent products and meaningful digital experiences.
+            </motion.p>
+
+            {/* CTAs */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: BASE_DELAY + 0.62, ease: EASE }}
+              className="mt-9 flex flex-wrap items-center gap-4"
+            >
+              <a href="#projects" className="btn-primary group">
+                Explore My Work
+                <FiArrowDownRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" aria-hidden="true" />
+              </a>
+              <a href="#contact" className="btn-ghost group">
+                Let&apos;s Connect
+                <HiOutlineSparkles className="size-4 text-accent transition-transform duration-300 group-hover:scale-110" aria-hidden="true" />
+              </a>
+              <a
+                href={RESUME_PATH}
+                download
+                className="group inline-flex items-center gap-2 px-1 py-2 text-sm font-semibold text-ink/60 transition-colors hover:text-accent"
+              >
+                <FiDownload className="size-4 transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden="true" />
+                <span className="underline decoration-ink/20 decoration-2 underline-offset-4 group-hover:decoration-accent">
+                  Résumé
+                </span>
+              </a>
+            </motion.div>
+
+            {/* Socials */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: BASE_DELAY + 0.75, ease: EASE }}
+              className="mt-9 flex flex-wrap items-center gap-2.5"
+            >
+              {SOCIALS.map((s) => (
+                <SocialButton key={s.label} {...s} />
               ))}
-            </div>
-          </motion.div>
-        </motion.div>
-
-        {/* Right - hero visual */}
-        <motion.div
-          initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.9, ease: "easeOut", delay: 0.3 }}
-          className="relative mx-auto w-full max-w-xs sm:max-w-md lg:max-w-none"
-        >
-          <div className="relative">
-            {/* Glow behind visual */}
-            <div className="absolute inset-0 -z-10 scale-90 rounded-full bg-gradient-to-tr from-accent/30 via-purple-300/40 to-acc-alt/30 blur-2xl" />
-
-            {/* Floating decorative chips (desktop/tablet only to avoid mobile clutter) */}
-            <motion.div
-              animate={{ y: [0, -12, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute -left-4 top-8 z-10 hidden items-center gap-2 rounded-2xl border border-ink/5 bg-white/80 px-4 py-2.5 shadow-card backdrop-blur sm:inline-flex"
-            >
-              <span className="text-lg">⚛️</span>
-              <span className="text-xs font-semibold">React &amp; MERN</span>
             </motion.div>
-
-            <motion.div
-              animate={{ y: [0, 12, 0] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-              className="absolute -right-4 bottom-16 z-10 hidden items-center gap-2 rounded-2xl border border-ink/5 bg-white/80 px-4 py-2.5 shadow-card backdrop-blur sm:inline-flex"
-            >
-              <span className="text-lg">🚀</span>
-              <span className="text-xs font-semibold">Full-Stack</span>
-            </motion.div>
-
-            {/* Main illustration */}
-            <motion.img
-              src="/assets/hero-vector.svg"
-              alt="Mayur — full-stack developer illustration"
-              className="relative h-auto w-full max-w-full animate-float object-contain drop-shadow-2xl"
-            />
           </div>
-        </motion.div>
+
+          {/* ----------------------------- Portrait ----------------------------- */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 24 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: BASE_DELAY + 0.35, ease: EASE }}
+            className="relative mx-auto w-full max-w-[24rem] lg:max-w-[26rem]"
+          >
+            {/* Decorative frame */}
+            <div className="absolute -inset-3 rounded-[2.2rem] border border-dashed border-accent/30" aria-hidden="true" />
+            <div className="absolute -inset-3 translate-x-3 translate-y-3 rounded-[2.2rem] bg-accent/[0.06]" aria-hidden="true" />
+
+            <figure className="relative overflow-hidden rounded-[2rem] border border-ink/[0.06] shadow-pop">
+              <img
+                src={IDENTITY.avatar}
+                alt="Portrait of Mayur Borse"
+                width="600"
+                height="900"
+                className="aspect-[3/4] w-full object-cover object-top"
+                loading="eager"
+                decoding="async"
+              />
+              <figcaption className="absolute inset-x-4 bottom-4 flex items-center justify-between rounded-2xl bg-white/85 px-4 py-3 shadow-card backdrop-blur-md">
+                <div className="min-w-0">
+                  <p className="truncate font-grotesk text-sm font-bold text-ink">Mayur Borse</p>
+                  <p className="truncate text-[0.7rem] font-medium text-ink/50">Founder, SSS Grow Tech · Pune, IN</p>
+                </div>
+                <span className="ml-2 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-wider text-emerald-600">
+                  <span className="size-1.5 rounded-full bg-emerald-500" />
+                  Building
+                </span>
+              </figcaption>
+            </figure>
+
+            {/* Floating chips */}
+            <motion.div
+              className="absolute -left-4 top-8 hidden sm:block sm:-left-8"
+              animate={{ y: [0, -10, 0] }}
+              transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
+              aria-hidden="true"
+            >
+              <div className="rounded-2xl border border-ink/[0.07] bg-white/90 px-4 py-3 shadow-card backdrop-blur">
+                <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-ink/40">Stack</p>
+                <div className="mt-1.5 flex gap-1.5">
+                  {STACK_CHIPS.map((c) => (
+                    <span key={c} className="rounded-md bg-accent/10 px-1.5 py-0.5 text-[0.62rem] font-semibold text-accent">
+                      {c}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div
+              className="absolute -right-3 top-[46%] hidden sm:block sm:-right-6"
+              animate={{ y: [0, 10, 0] }}
+              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+              aria-hidden="true"
+            >
+              <div className="flex items-center gap-2.5 rounded-2xl border border-ink/[0.07] bg-white/90 px-4 py-3 shadow-card backdrop-blur">
+                <span className="grid size-9 place-items-center rounded-xl bg-ink text-white">
+                  <HiOutlineSparkles className="size-4" />
+                </span>
+                <div>
+                  <p className="font-grotesk text-lg font-bold leading-none text-ink">8+</p>
+                  <p className="text-[0.62rem] font-semibold uppercase tracking-wider text-ink/40">Products live</p>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        </div>
       </div>
 
-      {/* Tech marquee strip */}
+      {/* Tech marquee */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1, duration: 0.8 }}
-        className="border-y border-ink/[0.06] py-3"
+        transition={{ duration: 1, delay: BASE_DELAY + 0.9 }}
+        className="mt-16 sm:mt-20"
+        aria-hidden="true"
       >
-        <Marquee items={heroMarquee} />
+        <Marquee items={MARQUEE_ITEMS} />
       </motion.div>
-
-      {/* Scroll indicator */}
-      <motion.button
-        onClick={scrollToNext}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.4, duration: 0.6 }}
-        className="mx-auto mt-12 hidden flex-col items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-zinc-400 transition-colors hover:text-accent lg:flex"
-        aria-label="Scroll to about section"
-      >
-        Scroll
-        <motion.span
-          animate={{ y: [0, 6, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <FiChevronDown className="h-4 w-4" />
-        </motion.span>
-      </motion.button>
     </section>
   );
 }
+
+SocialButton.propTypes = {
+  label: PropTypes.string.isRequired,
+  url: PropTypes.string.isRequired,
+  icon: PropTypes.func,
+};
+
+SocialButton.defaultProps = {
+  icon: null,
+};

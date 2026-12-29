@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@100..800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -18,7 +18,8 @@
   }
 
   :root {
-    --color-accent: #6366f1;
+    --color-accent: #2e5bff;
+    --color-accent-light: #6e8dff;
   }
 
   body {
@@ -37,7 +38,7 @@
     height: auto;
   }
 
-  /* Allow flexible flo-intro grids to shrink without overflowing */
+  /* Allow flexible grids to shrink without overflowing */
   .grid,
   .flex {
     min-width: 0;
@@ -75,7 +76,7 @@
 
 @layer components {
   .container-px {
-    @apply px-5 sm:px-8 lg:px-14 xl:px-24;
+    @apply px-5 sm:px-8 lg:px-14 xl:px-20;
   }
 
   .section-shell {
@@ -84,27 +85,54 @@
 
   /* Fluid hero heading that never overflows on small screens */
   .heading-hero {
-    font-size: clamp(2rem, 8.5vw, 4.25rem);
-    line-height: 1.1;
-    @apply font-grotesk font-bold tracking-tight;
+    font-size: clamp(2.1rem, 7.2vw, 4.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    @apply font-grotesk font-bold;
     overflow-wrap: anywhere;
+    text-wrap: balance;
   }
 
-  .section-eyebrow {
-    @apply inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/5 px-3.5 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-accent;
+  .heading-display {
+    font-size: clamp(1.9rem, 4.6vw, 3.4rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    @apply font-grotesk font-bold;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
   }
 
   .heading-2xl {
-    @apply font-grotesk text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl;
+    @apply font-grotesk font-bold tracking-tight;
+    font-size: clamp(1.7rem, 3.4vw, 2.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
     overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .section-eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/5 px-3.5 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-accent;
+  }
+
+  .section-eyebrow-dark {
+    @apply inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-accent-light;
   }
 
   .btn-primary {
-    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-ink px-7 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2;
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2;
+  }
+
+  .btn-dark {
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-ink px-7 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-pop active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2;
   }
 
   .btn-ghost {
-    @apply relative inline-flex items-center justify-center gap-2 rounded-full border border-ink/15 bg-white/70 px-7 py-3.5 text-sm font-semibold text-ink backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-accent hover:text-accent hover:shadow-card active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2;
+    @apply relative inline-flex items-center justify-center gap-2 rounded-full border border-ink/15 bg-white px-7 py-3.5 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:border-accent hover:text-accent hover:shadow-card active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2;
+  }
+
+  .btn-ghost-dark {
+    @apply relative inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-7 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:border-accent-light hover:text-accent-light active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-light focus-visible:ring-offset-2;
   }
 
   /* Comfortable tap targets with safe-area awareness for the fixed navbar */
@@ -114,30 +142,46 @@
   }
 
   .glass-card {
-    @apply rounded-3xl border border-ink/[0.07] bg-white/70 backdrop-blur-xl;
+    @apply rounded-3xl border border-ink/[0.07] bg-white/80 backdrop-blur-xl;
   }
 
   .input-base {
-    @apply w-full rounded-xl border border-ink/10 bg-white px-4 py-3 text-sm text-ink placeholder:text-zinc-400 transition-all duration-300 focus:border-accent focus:ring-2 focus:ring-accent/20;
+    @apply w-full rounded-xl border border-ink/10 bg-white px-4 py-3 text-sm text-ink placeholder:text-zinc-400 transition-all duration-300 focus:border-accent focus:ring-4 focus:ring-accent/15;
   }
 
-  /* Gradient text helper */
+  .input-base-dark {
+    @apply w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-sm text-white placeholder:text-white/30 transition-all duration-300 focus:border-accent focus:bg-white/[0.07] focus:ring-4 focus:ring-accent/25;
+  }
+
+  /* Gradient text helper — single accent, gently animated */
   .text-gradient {
-    @apply bg-gradient-to-r from-accent via-purple-500 to-acc-alt bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-accent via-accent-light to-accent bg-clip-text text-transparent;
     background-size: 200% auto;
-    animation: gradient-move 8s ease infinite;
+    animation: gradient-move 9s ease infinite;
   }
 
-  /* Subtle grid background overlay */
+  .text-serif-accent {
+    @apply font-serif italic font-normal text-accent;
+    letter-spacing: -0.01em;
+  }
+
+  /* Subtle grid background overlays */
   .bg-grid {
     background-image:
-      linear-gradient(to right, rgba(10, 10, 15, 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(10, 10, 15, 0.04) 1px, transparent 1px);
-    background-size: 56px 56px;
+      linear-gradient(to right, rgba(10, 11, 16, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(10, 11, 16, 0.045) 1px, transparent 1px);
+    background-size: 54px 54px;
   }
 
-  .shadow-outline-accent {
-    box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.14), 0 18px 50px -20px rgba(99, 102, 241, 0.35);
+  .bg-grid-dark {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 54px 54px;
+  }
+
+  .dot-text {
+    @apply font-grotesk font-bold tracking-tight text-ink;
   }
 }
 
@@ -153,21 +197,10 @@
   }
 }
 
-/* Mobile: calm decorative motion so floats/jitters never cause overflow or jank */
+/* Mobile: calm decorative motion so floats never cause overflow or jank */
 @media (max-width: 640px) {
   .animate-blob,
-  .animate-float,
-  .animate-float-slow,
-  .animate-marquee {
-    animation-duration: 12s !important;
-  }
-
-  .animate-blob {
-    animation: none !important;
-  }
-
-  /* Keep floating transforms tiny on small screens */
   .animate-float {
-    transform: translateY(-4px);
+    animation: none !important;
   }
 }

@@ -1,275 +1,244 @@
-import { useRef, useState } from "react";
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { useState } from "react";
+import PropTypes from "prop-types";
 import emailjs from "emailjs-com";
-import { FiArrowRight } from "react-icons/fi";
-import { IoMdMail } from "react-icons/io";
-import { FaPhone } from "react-icons/fa6";
-import {
-  AiOutlineCheckCircle,
-  AiOutlineCloseCircle,
-  AiOutlineLoading3Quarters,
-} from "react-icons/ai";
-import { EMAIL, PHONE, socials } from "../data";
+import { FiSend, FiLoader, FiCheckCircle, FiAlertCircle } from "react-icons/fi";
+import { motion, AnimatePresence } from "framer-motion";
+import { Reveal, TextReveal } from "../utils/motion";
+import { EMAIL, IDENTITY } from "../data";
 
-const fieldClasses =
-  "input-base focus:border-accent focus:ring-4 focus:ring-accent/15";
+/* EmailJS configuration — unchanged (do not modify) */
+const SERVICE_ID = "service_0tr9xph";
+const TEMPLATE_ID = "template_lwg49vq";
+const PUBLIC_KEY = "NH63AjAgr9XeSosyj";
+
+function Toast({ type, message, onClose }) {
+  const Icon = type === "success" ? FiCheckCircle : FiAlertCircle;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 16, scale: 0.96 }}
+      transition={{ duration: 0.35, ease: "easeOut" }}
+      className="fixed bottom-6 left-1/2 z-[80] flex -translate-x-1/2 items-center gap-3 rounded-2xl border border-ink/10 bg-white px-5 py-4 shadow-pop"
+      role="status"
+      aria-live="polite"
+    >
+      <Icon className={`size-5 shrink-0 ${type === "success" ? "text-emerald-500" : "text-red-500"}`} aria-hidden="true" />
+      <p className="text-sm font-semibold text-ink">{message}</p>
+      <button
+        type="button"
+        onClick={onClose}
+        className="ml-2 text-xs font-bold uppercase tracking-wider text-ink/40 transition-colors hover:text-ink"
+      >
+        Dismiss
+      </button>
+    </motion.div>
+  );
+}
 
 export default function Contact() {
-  const ref = useRef(null);
-  const formRef = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.15 });
+  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
+  const [sending, setSending] = useState(false);
+  const [toast, setToast] = useState(null);
 
-  const [toast, setToast] = useState({ show: false, message: "", type: "" });
-  const [loading, setLoading] = useState(false);
+  const handleChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
   const sendEmail = (e) => {
     e.preventDefault();
-    setLoading(true);
-
-    emailjs
-      .sendForm(
-        "service_0tr9xph",
-        "template_lwg49vq",
-        formRef.current,
-        "NH63AjAgr9XeSosyj"
-      )
-      .then(() => {
-        setLoading(false);
-        setToast({
-          show: true,
-          message: "Your message has been successfully sent! 🚀",
-          type: "success",
-        });
-        formRef.current.reset();
-        hideToast();
-      })
-      .catch(() => {
-        setLoading(false);
-        setToast({
-          show: true,
-          message: "Failed to send message. Try again!",
-          type: "error",
-        });
-        hideToast();
-      });
-  };
-
-  const hideToast = () => {
-    setTimeout(() => {
-      setToast({ show: false, message: "", type: "" });
-    }, 3500);
+    if (sending) return;
+    setSending(true);
+    /* emailjs.sendForm call — untouched, same service/template/key as before */
+    emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, e.target, PUBLIC_KEY).then(
+      () => {
+        setSending(false);
+        setToast({ type: "success", message: "Message sent — I'll get back to you soon." });
+        setForm({ name: "", email: "", subject: "", message: "" });
+        e.target.reset();
+      },
+      (error) => {
+        setSending(false);
+        setToast({ type: "error", message: "Something went wrong — please email me directly." });
+        console.error("EmailJS error:", error?.text || error);
+      }
+    );
   };
 
   return (
-    <>
-      {/* Toast notification */}
-      <AnimatePresence>
-        {toast.show && (
-          <motion.div
-            initial={{ opacity: 0, y: -30, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -30, scale: 0.9 }}
-            transition={{ duration: 0.3 }}
-            role="status"
-            aria-live="polite"
-            className={`fixed top-5 right-5 z-[90] flex items-center gap-3 rounded-2xl border px-5 py-4 font-semibold text-white shadow-xl ${
-              toast.type === "success"
-                ? "border-emerald-300/40 bg-emerald-600"
-                : "border-red-300/40 bg-red-600"
-            }`}
-          >
-            {toast.type === "success" ? (
-              <AiOutlineCheckCircle size={26} />
-            ) : (
-              <AiOutlineCloseCircle size={26} />
-            )}
-            <span className="text-sm">{toast.message}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <section id="contact" className="relative overflow-hidden bg-ink py-24 sm:py-28 lg:py-32" aria-label="Contact">
+      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <div className="absolute inset-0 bg-grid-dark opacity-40 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_100%,black,transparent)]" />
+        <div className="absolute -bottom-40 left-1/2 h-[26rem] w-[46rem] -translate-x-1/2 rounded-full bg-accent/[0.16] blur-[140px]" />
+      </div>
 
-      <section id="contact" ref={ref} className="relative overflow-hidden py-16 sm:py-20 lg:py-28">
-        <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute left-0 bottom-10 h-72 w-72 animate-blob rounded-full bg-acc-alt/10 blur-3xl" />
-          <div className="absolute right-10 top-16 h-64 w-64 animate-blob rounded-full bg-accent/10 blur-3xl [animation-delay:3s]" />
+      <div className="section-shell">
+        <div className="mx-auto max-w-2xl text-center">
+          <Reveal>
+            <span className="section-eyebrow-dark">Contact</span>
+          </Reveal>
+          <TextReveal
+            as="h2"
+            text="Let's build something worth shipping."
+            className="heading-display mt-6 text-white"
+            delay={0.1}
+          />
+          <Reveal delay={0.3}>
+            <p className="mx-auto mt-6 max-w-xl leading-relaxed text-white/55">
+              Have a product to build, a problem to solve, or just want to talk shop? My inbox is open — I read
+              everything myself.
+            </p>
+          </Reveal>
+          <Reveal delay={0.4}>
+            <a
+              href={`mailto:${EMAIL}`}
+              className="group mt-9 inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/[0.04] px-7 py-4 font-grotesk text-base font-semibold text-white transition-all duration-300 hover:border-accent hover:bg-accent hover:shadow-lift sm:text-lg"
+            >
+              <span className="relative flex size-2.5" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                <span className="relative inline-flex size-2.5 rounded-full bg-emerald-400" />
+              </span>
+              {EMAIL}
+            </a>
+          </Reveal>
         </div>
 
-        <div className="section-shell">
-          {/* Heading */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6 }}
-            className="mx-auto max-w-2xl text-center"
-          >
-            <span className="section-eyebrow">Contact</span>
-            <h2 className="heading-2xl mt-4">
-              Let&apos;s <span className="text-gradient">work together</span>
-            </h2>
-            <p className="mt-4 text-base text-zinc-500">
-              Have a project in mind or want to collaborate? I&apos;d love to hear from you —
-              fill in the form and I&apos;ll get back to you.
-            </p>
-          </motion.div>
-
-          <div className="mt-14 grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-14">
-            {/* Info side */}
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              animate={isInView ? { opacity: 1, x: 0 } : {}}
-              transition={{ duration: 0.7 }}
-            >
-              <h3 className="font-grotesk text-2xl font-bold tracking-tight">
-                Let&apos;s{" "}
-                <span className="text-gradient">talk</span> for
-                <br /> something special
-              </h3>
-              <p className="mt-4 max-w-sm text-base text-zinc-500">
-                I seek to push the limits of creativity to create high-engaging,
-                user-friendly experiences.
-              </p>
-
-              {/* Contact details */}
-              <div className="mt-8 space-y-3">
-                <a
-                  href={`mailto:${EMAIL}`}
-                  className="group flex items-center gap-4 rounded-2xl border border-ink/[0.07] bg-white/70 p-4 backdrop-blur transition-all duration-300 hover:border-accent/30 hover:shadow-card"
-                >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent/10 text-accent transition-colors group-hover:bg-accent group-hover:text-white">
-                    <IoMdMail className="h-5 w-5" />
-                  </span>
-                  <span className="flex flex-col">
-                    <span className="text-xs font-medium uppercase tracking-wider text-zinc-400">
-                      Email
-                    </span>
-                    <span className="text-sm font-semibold text-ink">{EMAIL}</span>
-                  </span>
-                </a>
-
-                <a
-                  href={`tel:${PHONE}`}
-                  className="group flex items-center gap-4 rounded-2xl border border-ink/[0.07] bg-white/70 p-4 backdrop-blur transition-all duration-300 hover:border-accent/30 hover:shadow-card"
-                >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent/10 text-accent transition-colors group-hover:bg-accent group-hover:text-white">
-                    <FaPhone className="h-5 w-5" />
-                  </span>
-                  <span className="flex flex-col">
-                    <span className="text-xs font-medium uppercase tracking-wider text-zinc-400">
-                      Phone
-                    </span>
-                    <span className="text-sm font-semibold text-ink">{PHONE}</span>
-                  </span>
-                </a>
-              </div>
-
-              {/* Socials */}
-              <div className="mt-8">
-                <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">Connect</p>
-                <div className="mt-3 flex items-center gap-3">
-                  {socials.map(({ Icon, link, label }, i) => (
+        <div className="mt-16 grid gap-8 sm:mt-20 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
+          {/* Info panel */}
+          <Reveal className="flex flex-col gap-6">
+            <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-8">
+              <h3 className="font-grotesk text-lg font-bold text-white">Direct lines</h3>
+              <ul className="mt-6 space-y-4">
+                {[
+                  { label: "Email", value: EMAIL, href: `mailto:${EMAIL}` },
+                  { label: "Phone", value: "+91 70285 07985", href: `tel:+91${IDENTITY.phone}` },
+                  { label: "LinkedIn", value: "mayur-borse", href: IDENTITY.linkedin },
+                  { label: "GitHub", value: "@Mayur111-code", href: IDENTITY.github },
+                  { label: "Twitter / X", value: "@mayurborse", href: IDENTITY.twitter },
+                ].map((c) => (
+                  <li key={c.label}>
                     <a
-                      key={i}
-                      href={link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={label}
-                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-ink/10 bg-white/70 text-ink/70 backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-accent hover:bg-accent hover:text-white hover:shadow-lift"
+                      href={c.href}
+                      target={c.href.startsWith("http") ? "_blank" : undefined}
+                      rel={c.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                      className="group flex items-center justify-between gap-4 rounded-xl border border-transparent px-4 py-3 transition-all duration-300 hover:border-white/10 hover:bg-white/[0.05]"
                     >
-                      <Icon className="h-[18px] w-[18px]" />
+                      <span className="text-xs font-bold uppercase tracking-[0.16em] text-white/40">{c.label}</span>
+                      <span className="truncate text-sm font-semibold text-white/80 transition-colors group-hover:text-accent-light">
+                        {c.value}
+                      </span>
                     </a>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-3xl border border-accent/25 bg-accent/[0.08] p-8">
+              <p className="font-serif text-xl italic leading-snug text-white/90">
+                &ldquo;The best time to start a product was last year. The second best time is this message.&rdquo;
+              </p>
+              <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-accent-light">Usually replies within a day</p>
+            </div>
+          </Reveal>
 
-            {/* Form side */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              animate={isInView ? { opacity: 1, x: 0 } : {}}
-              transition={{ duration: 0.7 }}
-              className="glass-card p-6 shadow-card lg:p-8"
+          {/* Form — same emailjs wiring, refined UI */}
+          <Reveal delay={0.1}>
+            <form
+              onSubmit={sendEmail}
+              className="rounded-3xl border border-white/10 bg-white/[0.04] p-8 backdrop-blur sm:p-10"
+              aria-label="Contact form"
             >
-              <form ref={formRef} onSubmit={sendEmail} className="space-y-4 lg:space-y-5">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="name" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                      Your Name
-                    </label>
-                    <input
-                      id="name"
-                      name="name"
-                      type="text"
-                      placeholder="John Doe"
-                      required
-                      className={fieldClasses}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="email" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                      Email
-                    </label>
-                    <input
-                      id="email"
-                      name="email"
-                      type="email"
-                      placeholder="you@email.com"
-                      required
-                      className={fieldClasses}
-                    />
-                  </div>
-                </div>
-
+              <div className="grid gap-5 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="website" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                    Website <span className="normal-case text-zinc-400">(if exists)</span>
+                  <label htmlFor="name" className="mb-2 block text-xs font-bold uppercase tracking-[0.16em] text-white/50">
+                    Your name
                   </label>
                   <input
-                    id="website"
-                    name="website"
+                    id="name"
+                    name="name"
                     type="text"
-                    placeholder="https://yourwebsite.com"
-                    className={fieldClasses}
+                    required
+                    placeholder="Ada Lovelace"
+                    value={form.name}
+                    onChange={handleChange}
+                    className="input-base-dark"
                   />
                 </div>
-
                 <div>
-                  <label htmlFor="message" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                    How can I help?
+                  <label htmlFor="email" className="mb-2 block text-xs font-bold uppercase tracking-[0.16em] text-white/50">
+                    Email
                   </label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    placeholder="Tell me about your project…"
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
                     required
-                    rows="5"
-                    className={`${fieldClasses} resize-none`}
-                  ></textarea>
+                    placeholder="you@company.com"
+                    value={form.email}
+                    onChange={handleChange}
+                    className="input-base-dark"
+                  />
                 </div>
-
-                <motion.button
-                  whileTap={{ scale: 0.98 }}
-                  type="submit"
-                  disabled={loading}
-                  className="btn-primary group w-full !py-4 disabled:cursor-not-allowed disabled:opacity-70"
-                >
-                  {loading ? (
-                    <>
-                      <AiOutlineLoading3Quarters className="animate-spin" />
-                      Sending...
-                    </>
-                  ) : (
-                    <>
-                      <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-                      Send Message
-                      <FiArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
-                    </>
-                  )}
-                </motion.button>
-              </form>
-            </motion.div>
-          </div>
+              </div>
+              <div className="mt-5">
+                <label htmlFor="subject" className="mb-2 block text-xs font-bold uppercase tracking-[0.16em] text-white/50">
+                  Subject
+                </label>
+                <input
+                  id="subject"
+                  name="subject"
+                  type="text"
+                  required
+                  placeholder="Project inquiry, collaboration, opportunity…"
+                  value={form.subject}
+                  onChange={handleChange}
+                  className="input-base-dark"
+                />
+              </div>
+              <div className="mt-5">
+                <label htmlFor="message" className="mb-2 block text-xs font-bold uppercase tracking-[0.16em] text-white/50">
+                  Message
+                </label>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows={6}
+                  required
+                  placeholder="Tell me about what you're building…"
+                  value={form.message}
+                  onChange={handleChange}
+                  className="input-base-dark resize-y"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={sending}
+                className="btn-primary group mt-7 w-full disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {sending ? (
+                  <>
+                    <FiLoader className="size-4 animate-spin" aria-hidden="true" />
+                    Sending…
+                  </>
+                ) : (
+                  <>
+                    Send Message
+                    <FiSend className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                  </>
+                )}
+              </button>
+              <p className="mt-4 text-center text-xs text-white/35">
+                Powered by EmailJS — your message goes straight to my inbox.
+              </p>
+            </form>
+          </Reveal>
         </div>
-      </section>
-    </>
+      </div>
+
+      <AnimatePresence>{toast && <Toast type={toast.type} message={toast.message} onClose={() => setToast(null)} />}</AnimatePresence>
+    </section>
   );
 }
+
+Toast.propTypes = {
+  type: PropTypes.oneOf(["success", "error"]).isRequired,
+  message: PropTypes.string.isRequired,
+  onClose: PropTypes.func.isRequired,
+};
