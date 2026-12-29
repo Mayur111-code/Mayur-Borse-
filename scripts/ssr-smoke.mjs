@@ -38,6 +38,8 @@ try {
     ["github link", html.includes("github.com/Mayur111-code")],
     ["linkedin link", html.includes("linkedin.com/in/mayur-borse")],
     ["og image file exists in markup", html.includes("Mayur Borse")],
+    ["official navbar logo (mylogo.png)", html.includes("/assets/mylogo.png")],
+    ["no legacy svg/text wordmark", !html.includes("mayur.borse")],
     ["skill groups", ["Frontend Development", "Backend Development", "Databases", "Programming Languages", "Tools &amp; Platforms", "AI &amp; Emerging Technologies"].every((s) => html.includes(s))],
     ["all 8 projects", ["Taprate", "SSS Grow Tech", "Live Pharma", "CashCraft", "Blogora", "DevHub", "BCRS India", "InfinaCode"].every((s) => html.includes(s))],
   ];

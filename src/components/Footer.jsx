@@ -19,10 +19,18 @@ export default function Footer() {
     <footer className="relative overflow-hidden border-t border-white/[0.06] bg-ink-950 text-white" aria-label="Footer">
       <div className="section-shell py-14 sm:py-16">
         <div className="flex flex-col gap-12 lg:flex-row lg:items-start lg:justify-between">
-          {/* Brand */}
+          {/* Brand — official logo asset */}
           <div className="max-w-sm">
-            <a href="#home" onClick={go("home")} className="font-grotesk text-2xl font-bold tracking-tight" aria-label="Back to top of site">
-              mayur<span className="text-accent">.</span>borse
+            <a href="#home" onClick={go("home")} className="inline-flex rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label="Mayur Borse — back to top of site">
+              <img
+                src="/assets/mylogo.png"
+                alt="MAYUR — official logo"
+                width="783"
+                height="159"
+                loading="lazy"
+                decoding="async"
+                className="h-6 w-auto object-contain"
+              />
             </a>
             <p className="mt-4 text-sm leading-relaxed text-white/45">
               Full-Stack Developer & Founder of SSS Grow Tech — building scalable applications, intelligent products

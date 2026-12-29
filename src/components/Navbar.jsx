@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
 import { HiOutlineMenuAlt4, HiX } from "react-icons/hi";
 import { IoArrowForward } from "react-icons/io5";
+import PropTypes from "prop-types";
 import { RESUME_PATH } from "../data";
 
 const NAV_LINKS = [
@@ -13,13 +14,26 @@ const NAV_LINKS = [
   { id: "contact", label: "Contact" },
 ];
 
-const mark = (
-  <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true" className="shrink-0">
-    <rect x="1" y="1" width="34" height="34" rx="10" className="fill-ink" />
-    <path d="M11 25.5V10.5L25 25.5V10.5" stroke="white" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-    <circle cx="27.4" cy="26.4" r="2.1" fill="#2E5BFF" />
-  </svg>
-);
+/* Official brand asset — used exactly as provided (never regenerated) */
+function BrandMark({ compact = false }) {
+  return (
+    <span
+      className={`inline-flex items-center rounded-xl bg-ink shadow-card transition-transform duration-300 group-hover:scale-[1.03] ${
+        compact ? "px-2.5 py-1.5" : "px-3 py-2"
+      }`}
+    >
+      <img
+        src="/assets/mylogo.png"
+        alt="MAYUR — official logo"
+        width="783"
+        height="159"
+        loading="eager"
+        decoding="async"
+        className={`w-auto object-contain ${compact ? "h-[1.15rem]" : "h-[1.3rem] sm:h-6"}`}
+      />
+    </span>
+  );
+}
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -73,17 +87,14 @@ export default function Navbar() {
         }`}
       >
         <nav className="section-shell flex h-[4.25rem] items-center justify-between" aria-label="Primary">
-          {/* Wordmark */}
+          {/* Official logo — navigates home */}
           <a
             href="#home"
             onClick={go("home")}
-            className="group flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
-            aria-label="Mayur Borse — home"
+            className="group flex items-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            aria-label="Mayur Borse — back to home"
           >
-            {mark}
-            <span className="font-grotesk text-[1.05rem] font-bold tracking-tight text-ink">
-              mayur<span className="text-accent">.</span>borse
-            </span>
+            <BrandMark />
           </a>
 
           {/* Desktop links */}
@@ -167,9 +178,14 @@ export default function Navbar() {
               transition={{ type: "spring", stiffness: 300, damping: 34 }}
             >
               <div className="flex items-center justify-between py-5">
-                <span className="font-grotesk text-lg font-bold text-ink">
-                  Menu<span className="text-accent">.</span>
-                </span>
+                <a
+                  href="#home"
+                  onClick={go("home")}
+                  className="group flex items-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  aria-label="Mayur Borse — back to home"
+                >
+                  <BrandMark compact />
+                </a>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
@@ -216,3 +232,11 @@ export default function Navbar() {
     </>
   );
 }
+
+BrandMark.propTypes = {
+  compact: PropTypes.bool,
+};
+
+BrandMark.defaultProps = {
+  compact: false,
+};
