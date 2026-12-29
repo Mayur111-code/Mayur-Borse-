@@ -1,168 +1,319 @@
 import { useRef } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { FiExternalLink, FiFolder, FiArrowUpRight } from "react-icons/fi";
 import PropTypes from "prop-types";
+import { motion, useMotionValue, useSpring, useTransform, useScroll } from "framer-motion";
+import { FiArrowUpRight, FiGithub } from "react-icons/fi";
+import { Reveal } from "../utils/motion";
 import { projects } from "../data";
 
-function TiltCard({ children, className }) {
+/* ------------------------------ tilt card ------------------------------ */
+
+function TiltCard({ children, className = "", max = 7 }) {
   const ref = useRef(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [5, -5]), {
-    stiffness: 200,
-    damping: 20,
-  });
-  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-5, 5]), {
-    stiffness: 200,
-    damping: 20,
-  });
+  const mx = useMotionValue(0.5);
+  const my = useMotionValue(0.5);
+  const rx = useSpring(useTransform(my, [0, 1], [max, -max]), { stiffness: 220, damping: 22 });
+  const ry = useSpring(useTransform(mx, [0, 1], [-max, max]), { stiffness: 220, damping: 22 });
 
-  const handleMove = (e) => {
-    if (!window.matchMedia("(pointer: fine)").matches) return;
-    const rect = ref.current.getBoundingClientRect();
-    x.set((e.clientX - rect.left) / rect.width - 0.5);
-    y.set((e.clientY - rect.top) / rect.height - 0.5);
+  const onMove = (e) => {
+    const rect = ref.current?.getBoundingClientRect();
+    if (!rect) return;
+    mx.set((e.clientX - rect.left) / rect.width);
+    my.set((e.clientY - rect.top) / rect.height);
   };
-
-  const reset = () => {
-    x.set(0);
-    y.set(0);
+  const onLeave = () => {
+    mx.set(0.5);
+    my.set(0.5);
   };
 
   return (
-    <div style={{ perspective: 1000 }}>
-      <motion.article
-        ref={ref}
-        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        onMouseMove={handleMove}
-        onMouseLeave={reset}
-        whileHover={{ y: -6 }}
-        className={className}
-      >
-        {children}
-      </motion.article>
-    </div>
+    <motion.div
+      ref={ref}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+      style={{ rotateX: rx, rotateY: ry, transformPerspective: 1200 }}
+      className={className}
+    >
+      {children}
+    </motion.div>
   );
 }
 
-TiltCard.propTypes = {
-  children: PropTypes.node.isRequired,
-  className: PropTypes.string,
-};
+/* --------------------------- featured project --------------------------- */
+
+function FeaturedProject({ project, index }) {
+  const reversed = index % 2 === 1;
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const imgY = useTransform(scrollYProgress, [0, 1], ["-4%", "4%"]);
+
+  return (
+    <Reveal className="group/feat">
+      <article
+        ref={ref}
+        className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12"
+        aria-label={`${project.name} — ${project.tagline}`}
+      >
+        {/* Visual */}
+        <TiltCard
+          max={4}
+          className={`relative min-w-0 lg:col-span-7 ${reversed ? "lg:order-2" : "lg:order-1"}`}
+        >
+          <a
+            href={project.live}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block overflow-hidden rounded-3xl border border-white/10 bg-ink-800 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]"
+            aria-label={`Visit ${project.name} live site`}
+          >
+            <div className="relative aspect-[16/10] overflow-hidden">
+              <motion.img
+                src={project.image}
+                alt={`${project.name} preview`}
+                width="1280"
+                height="800"
+                loading="lazy"
+                decoding="async"
+                style={{ y: imgY }}
+                className="absolute inset-x-0 -top-[5%] h-[110%] w-full scale-[1.02] object-cover object-top transition-transform duration-700 ease-out group-hover/feat:scale-[1.05]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink-950/70 via-transparent to-transparent opacity-80 transition-opacity duration-500 group-hover/feat:opacity-40" />
+              <span className="absolute left-5 top-5 rounded-full border border-white/15 bg-ink-950/60 px-3 py-1.5 text-[0.66rem] font-bold uppercase tracking-[0.16em] text-white/90 backdrop-blur">
+                {project.category}
+              </span>
+              <span className="absolute bottom-5 right-5 grid size-12 place-items-center rounded-full bg-accent text-white opacity-0 shadow-lift transition-all duration-500 group-hover/feat:opacity-100 group-hover/feat:scale-100 scale-75">
+                <FiArrowUpRight className="size-5" aria-hidden="true" />
+              </span>
+            </div>
+          </a>
+        </TiltCard>
+
+        {/* Copy */}
+        <div className={`min-w-0 lg:col-span-5 ${reversed ? "lg:order-1" : "lg:order-2"}`}>
+          <p className="font-grotesk text-sm font-bold tracking-widest text-accent-light">
+            {String(index + 1).padStart(2, "0")} — {project.tagline}
+          </p>
+          <h3 className="mt-3 font-grotesk text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <a
+              href={project.live}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors duration-300 hover:text-accent-light"
+            >
+              {project.name}
+            </a>
+          </h3>
+          <p className="mt-4 max-w-lg leading-relaxed text-white/55">{project.description}</p>
+
+          <ul className="mt-6 flex flex-wrap gap-2" aria-label="Technologies used">
+            {project.tech.map((t) => (
+              <li
+                key={t}
+                className="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-white/70 transition-colors duration-300 hover:border-accent/50 hover:text-white"
+              >
+                {t}
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <a
+              href={project.live}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group/link inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift"
+            >
+              Live Demo
+              <FiArrowUpRight className="size-4 transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" aria-hidden="true" />
+            </a>
+            {project.github && (
+              <a
+                href={project.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white/80 transition-all duration-300 hover:border-white/40 hover:text-white"
+              >
+                <FiGithub className="size-4" aria-hidden="true" />
+                Code
+              </a>
+            )}
+          </div>
+        </div>
+      </article>
+    </Reveal>
+  );
+}
+
+/* ------------------------------ small card ------------------------------ */
+
+function SmallProject({ project, index }) {
+  return (
+    <Reveal delay={0.06 * (index % 3)}>
+      <motion.article
+        whileHover={{ y: -6 }}
+        transition={{ type: "spring", stiffness: 300, damping: 24 }}
+        className="group/card flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] transition-colors duration-500 hover:border-accent/40 hover:bg-white/[0.05]"
+      >
+        <a
+          href={project.live}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="relative block aspect-[16/10] overflow-hidden bg-ink-800"
+          aria-label={`Visit ${project.name} live site`}
+        >
+          <img
+            src={project.image}
+            alt={`${project.name} preview`}
+            width="800"
+            height="500"
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover/card:scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink-950/70 via-transparent to-transparent" />
+          <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-ink-950/60 px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.14em] text-white/90 backdrop-blur">
+            {project.category}
+          </span>
+        </a>
+        <div className="flex grow flex-col p-6">
+          <h3 className="font-grotesk text-xl font-bold tracking-tight text-white">
+            <a href={project.live} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-accent-light">
+              {project.name}
+            </a>
+          </h3>
+          <p className="mt-1.5 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-accent-light/80">
+            {project.tagline}
+          </p>
+          <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-white/50">{project.description}</p>
+          <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+            <ul className="flex min-w-0 flex-wrap gap-1.5" aria-label="Technologies used">
+              {project.tech.slice(0, 3).map((t) => (
+                <li key={t} className="rounded-full bg-white/[0.06] px-2.5 py-1 text-[0.68rem] font-medium text-white/60">
+                  {t}
+                </li>
+              ))}
+            </ul>
+            <span className="flex shrink-0 items-center gap-2">
+              {project.github && (
+                <a
+                  href={project.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${project.name} source code`}
+                  className="grid size-9 place-items-center rounded-full border border-white/10 text-white/60 transition-colors hover:border-white/40 hover:text-white"
+                >
+                  <FiGithub className="size-4" />
+                </a>
+              )}
+              <a
+                href={project.live}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Visit ${project.name} live`}
+                className="grid size-9 place-items-center rounded-full bg-accent text-white transition-transform duration-300 hover:scale-110"
+              >
+                <FiArrowUpRight className="size-4" />
+              </a>
+            </span>
+          </div>
+        </div>
+      </motion.article>
+    </Reveal>
+  );
+}
+
+/* -------------------------------- section -------------------------------- */
 
 export default function Projects() {
+  const featured = projects.filter((p) => p.featured);
+  const rest = projects.filter((p) => !p.featured);
+
   return (
-    <section id="projects" className="relative overflow-hidden bg-ink py-20 text-white lg:py-28">
-      {/* Curved transition from the light section above */}
-      <div className="pointer-events-none absolute inset-x-0 -top-px overflow-hidden leading-[0]">
-        <svg viewBox="0 0 1440 60" className="h-10 w-full sm:h-14" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0,0 L0,20 C360,60 1080,60 1440,20 L1440,0 Z" fill="#ffffff" />
-        </svg>
+    <section id="projects" className="relative overflow-hidden bg-ink py-24 sm:py-28 lg:py-32" aria-label="Featured projects">
+      {/* Section decor */}
+      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <div className="absolute inset-0 bg-grid-dark opacity-40 [mask-image:radial-gradient(ellipse_65%_55%_at_50%_20%,black,transparent)]" />
+        <div className="absolute -top-32 left-1/2 h-80 w-[42rem] -translate-x-1/2 rounded-full bg-accent/[0.14] blur-[130px]" />
       </div>
 
-      {/* Background decor */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-24 top-20 h-80 w-80 animate-blob rounded-full bg-accent/15 blur-3xl" />
-        <div className="absolute bottom-0 right-0 h-72 w-72 animate-blob rounded-full bg-purple-500/15 blur-3xl [animation-delay:5s]" />
-        <div className="absolute inset-0 opacity-[0.06] [background-image:radial-gradient(rgba(255,255,255,0.6)_1px,transparent_1px)] [background-size:22px_22px]" />
-      </div>
+      <div className="section-shell">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <Reveal>
+              <span className="section-eyebrow-dark">Selected work</span>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <h2 className="heading-display mt-5 max-w-2xl text-white">
+                Products that went <span className="text-serif-accent">live.</span>
+              </h2>
+            </Reveal>
+          </div>
+          <Reveal delay={0.2}>
+            <p className="max-w-sm text-sm leading-relaxed text-white/50">
+              A selection of platforms I&apos;ve designed, built and shipped — from SaaS products to AI tools. Every link
+              below is live.
+            </p>
+          </Reveal>
+        </div>
 
-      <div className="section-shell relative">
-        {/* Heading */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.6 }}
-          className="mx-auto max-w-2xl text-center"
-        >
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-acc-alt">
-            Portfolio
-          </span>
-          <h2 className="heading-2xl mt-4">
-            Featured <span className="text-gradient">Projects</span>
-          </h2>
-          <p className="mt-4 text-base text-white/55">
-            A selection of real-world, full-stack platforms I&apos;ve designed and built.
-          </p>
-        </motion.div>
-
-        {/* Grid */}
-        <div className="mt-14 grid gap-8 md:grid-cols-2">
-          {projects.map((project, i) => (
-            <motion.div
-              key={project.id}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.6, delay: (i % 2) * 0.12 }}
-            >
-              <TiltCard className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-sm transition-all duration-300 hover:border-accent/50 hover:bg-white/[0.07] hover:shadow-glow">
-                {/* Image */}
-                <div className="relative aspect-[16/10] overflow-hidden" style={{ transform: "translateZ(0)" }}>
-                  <img
-                    src={project.image}
-                    alt={`${project.title} preview`}
-                    loading="lazy"
-                    className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/10 to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-70" />
-
-                  <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-ink/70 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
-                    <FiFolder className="h-3.5 w-3.5" />
-                    {String(project.id).padStart(2, "0")}
-                  </span>
-
-                  <a
-                    href={project.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Open ${project.title} live`}
-                    className="absolute right-4 top-4 flex h-10 w-10 translate-y-2 items-center justify-center rounded-full bg-white text-ink opacity-0 shadow-lg transition-all duration-300 hover:bg-accent hover:text-white group-hover:translate-y-0 group-hover:opacity-100 sm:h-11 sm:w-11"
-                  >
-                    <FiExternalLink className="h-4 w-4" />
-                  </a>
-                </div>
-
-                {/* Body */}
-                <div className="flex flex-1 flex-col p-6" style={{ transform: "translateZ(24px)" }}>
-                  <h3 className="font-grotesk text-xl font-bold transition-colors duration-300 group-hover:text-acc-alt lg:text-2xl">
-                    {project.title}
-                  </h3>
-                  <p className="mt-3 flex-1 text-sm leading-relaxed text-white/55">
-                    {project.description}
-                  </p>
-
-                  <div className="mt-5 flex flex-wrap items-center gap-2">
-                    {project.tech.map((tech) => (
-                      <span
-                        key={tech}
-                        className="cursor-default rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-white/70 transition-all duration-300 hover:border-acc-alt/50 hover:bg-acc-alt/10 hover:text-acc-alt"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="mt-6 flex items-center border-t border-white/10 pt-5">
-                    <a
-                      href={project.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group/link inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-acc-alt"
-                    >
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 transition-all duration-300 group-hover/link:border-acc-alt/50 group-hover/link:bg-acc-alt/10">
-                        <FiArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
-                      </span>
-                      View Live Project
-                    </a>
-                  </div>
-                </div>
-              </TiltCard>
-            </motion.div>
+        {/* Featured — large alternating rows */}
+        <div className="mt-16 space-y-20 sm:mt-20 lg:space-y-28">
+          {featured.map((p, i) => (
+            <FeaturedProject key={p.id} project={p} index={i} />
           ))}
+        </div>
+
+        {/* Rest — asymmetric card grid */}
+        <div className="mt-24 sm:mt-28">
+          <Reveal>
+            <div className="mb-10 flex items-center gap-5">
+              <span className="font-grotesk text-sm font-bold uppercase tracking-[0.2em] text-white/40">
+                More builds
+              </span>
+              <span className="h-px grow bg-gradient-to-r from-white/20 to-transparent" aria-hidden="true" />
+            </div>
+          </Reveal>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {rest.map((p, i) => (
+              <SmallProject key={p.id} project={p} index={i} />
+            ))}
+          </div>
         </div>
       </div>
     </section>
   );
 }
+
+const projectShape = PropTypes.shape({
+  id: PropTypes.string.isRequired,
+  name: PropTypes.string.isRequired,
+  tagline: PropTypes.string.isRequired,
+  description: PropTypes.string.isRequired,
+  image: PropTypes.string.isRequired,
+  category: PropTypes.string.isRequired,
+  accent: PropTypes.string.isRequired,
+  tech: PropTypes.arrayOf(PropTypes.string).isRequired,
+  live: PropTypes.string.isRequired,
+  github: PropTypes.string,
+  featured: PropTypes.bool.isRequired,
+});
+
+TiltCard.propTypes = {
+  children: PropTypes.node.isRequired,
+  className: PropTypes.string,
+  max: PropTypes.number,
+};
+
+TiltCard.defaultProps = {
+  className: "",
+  max: 7,
+};
+
+FeaturedProject.propTypes = {
+  project: projectShape.isRequired,
+  index: PropTypes.number.isRequired,
+};
+
+SmallProject.propTypes = {
+  project: projectShape.isRequired,
+  index: PropTypes.number.isRequired,
+};
