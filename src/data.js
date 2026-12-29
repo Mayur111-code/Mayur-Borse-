@@ -183,7 +183,7 @@ export const projects = [
     tagline: "Agency platform for my own startup",
     description:
       "The digital home of my startup — a premium IT services platform with service showcases, portfolio, blog and a full enquiry flow. Built end-to-end as Founder: MERN architecture with Google OAuth, JWT auth and Cloudinary media.",
-    image: "assets/sgims.png",
+    image: "assets/sss-grow-tech-cover.png",
     category: "Founder Venture",
     accent: "#2E5BFF",
     tech: ["MongoDB", "Express", "React", "Node.js", "Tailwind CSS", "Google OAuth"],
@@ -212,6 +212,7 @@ export const projects = [
     description:
       "An AI-assisted money management app that categorises and analyses spending, with interactive dashboards, secure JWT auth and scheduled background jobs — powered by Gemini and Groq on the server.",
     image: "assets/cashcraft-logo.png",
+    fit: "contain",
     category: "AI Application",
     accent: "#2E5BFF",
     tech: ["React", "Vite", "Tailwind CSS", "Recharts", "Node.js", "MongoDB", "Gemini API"],

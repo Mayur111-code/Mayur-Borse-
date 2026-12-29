@@ -42,6 +42,7 @@ function TiltCard({ children, className = "", max = 7 }) {
 
 function FeaturedProject({ project, index }) {
   const reversed = index % 2 === 1;
+  const contain = project.fit === "contain";
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const imgY = useTransform(scrollYProgress, [0, 1], ["-4%", "4%"]);
@@ -66,21 +67,35 @@ function FeaturedProject({ project, index }) {
             aria-label={`Visit ${project.name} live site`}
           >
             <div className="relative aspect-[16/10] overflow-hidden">
-              <motion.img
-                src={project.image}
-                alt={`${project.name} preview`}
-                width="1280"
-                height="800"
-                loading="lazy"
-                decoding="async"
-                style={{ y: imgY }}
-                className="absolute inset-x-0 -top-[5%] h-[110%] w-full scale-[1.02] object-cover object-top transition-transform duration-700 ease-out group-hover/feat:scale-[1.05]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink-950/70 via-transparent to-transparent opacity-80 transition-opacity duration-500 group-hover/feat:opacity-40" />
+              {contain ? (
+                /* Logos / artwork with UI detail — centered, never cropped */
+                <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(46,91,255,0.10),transparent_62%)] p-8 sm:p-12">
+                  <motion.img
+                    src={project.image}
+                    alt={`${project.name} preview`}
+                    loading="lazy"
+                    decoding="async"
+                    className="max-h-full max-w-full object-contain transition-transform duration-700 ease-out group-hover/feat:scale-[1.04]"
+                  />
+                </div>
+              ) : (
+                /* Full-bleed covers — consistent 16/10 crop, anchored to the top UI */
+                <motion.img
+                  src={project.image}
+                  alt={`${project.name} preview`}
+                  width="1280"
+                  height="800"
+                  loading="lazy"
+                  decoding="async"
+                  style={{ y: imgY }}
+                  className="absolute inset-x-0 -top-[5%] h-[110%] w-full scale-[1.02] object-cover object-top transition-transform duration-700 ease-out group-hover/feat:scale-[1.05]"
+                />
+              )}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/70 via-transparent to-transparent opacity-80 transition-opacity duration-500 group-hover/feat:opacity-40" />
               <span className="absolute left-5 top-5 rounded-full border border-white/15 bg-ink-950/60 px-3 py-1.5 text-[0.66rem] font-bold uppercase tracking-[0.16em] text-white/90 backdrop-blur">
                 {project.category}
               </span>
-              <span className="absolute bottom-5 right-5 grid size-12 place-items-center rounded-full bg-accent text-white opacity-0 shadow-lift transition-all duration-500 group-hover/feat:opacity-100 group-hover/feat:scale-100 scale-75">
+              <span className="absolute bottom-5 right-5 grid size-12 scale-75 place-items-center rounded-full bg-accent text-white opacity-0 shadow-lift transition-all duration-500 group-hover/feat:scale-100 group-hover/feat:opacity-100">
                 <FiArrowUpRight className="size-5" aria-hidden="true" />
               </span>
             </div>
@@ -146,6 +161,7 @@ function FeaturedProject({ project, index }) {
 /* ------------------------------ small card ------------------------------ */
 
 function SmallProject({ project, index }) {
+  const contain = project.fit === "contain";
   return (
     <Reveal delay={0.06 * (index % 3)}>
       <motion.article
@@ -160,16 +176,28 @@ function SmallProject({ project, index }) {
           className="relative block aspect-[16/10] overflow-hidden bg-ink-800"
           aria-label={`Visit ${project.name} live site`}
         >
-          <img
-            src={project.image}
-            alt={`${project.name} preview`}
-            width="800"
-            height="500"
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover/card:scale-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink-950/70 via-transparent to-transparent" />
+          {contain ? (
+            <span className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(46,91,255,0.10),transparent_62%)] p-7">
+              <img
+                src={project.image}
+                alt={`${project.name} preview`}
+                loading="lazy"
+                decoding="async"
+                className="max-h-full max-w-full object-contain transition-transform duration-700 ease-out group-hover/card:scale-[1.04]"
+              />
+            </span>
+          ) : (
+            <img
+              src={project.image}
+              alt={`${project.name} preview`}
+              width="800"
+              height="500"
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover/card:scale-105"
+            />
+          )}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/70 via-transparent to-transparent" />
           <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-ink-950/60 px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.14em] text-white/90 backdrop-blur">
             {project.category}
           </span>
@@ -295,6 +323,7 @@ const projectShape = PropTypes.shape({
   live: PropTypes.string.isRequired,
   github: PropTypes.string,
   featured: PropTypes.bool.isRequired,
+  fit: PropTypes.oneOf(["cover", "contain"]),
 });
 
 TiltCard.propTypes = {
