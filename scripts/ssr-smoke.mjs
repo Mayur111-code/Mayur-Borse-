@@ -40,6 +40,9 @@ try {
     ["og image file exists in markup", html.includes("Mayur Borse")],
     ["official navbar logo (mylogo.png)", html.includes("/assets/mylogo.png")],
     ["no legacy svg/text wordmark", !html.includes("mayur.borse")],
+    ["sss grow tech new cover", html.includes("sss-grow-tech-cover.png")],
+    ["wrong sgims image removed", !html.includes("sgims.png")],
+    ["bcrs image untouched", html.includes("bcrs.png")],
     ["skill groups", ["Frontend Development", "Backend Development", "Databases", "Programming Languages", "Tools &amp; Platforms", "AI &amp; Emerging Technologies"].every((s) => html.includes(s))],
     ["all 8 projects", ["Taprate", "SSS Grow Tech", "Live Pharma", "CashCraft", "Blogora", "DevHub", "BCRS India", "InfinaCode"].every((s) => html.includes(s))],
   ];
@@ -49,6 +52,35 @@ try {
     console.log(`${ok ? "PASS" : "FAIL"}  ${name}`);
     if (!ok) failed++;
   }
+
+  // Project → image mapping (names and images must match correctly)
+  const { projects } = await vite.ssrLoadModule("/src/data.js");
+  const expected = {
+    taprate: "assets/taprate-cover.jpg",
+    sssgrowtech: "assets/sss-grow-tech-cover.png",
+    livepharma: "assets/pharma-cover.jpg",
+    cashcraft: "assets/cashcraft-logo.png",
+    blogora: "assets/blogora-cover.jpg",
+    devhub: "assets/thedevhub.png",
+    bcrs: "assets/bcrs.png",
+    infina: "assets/infina.png",
+  };
+  console.log("\n-- project/image mapping --");
+  for (const p of projects) {
+    const ok = expected[p.id] === p.image;
+    console.log(`${ok ? "PASS" : "FAIL"}  ${p.id} -> ${p.image}`);
+    if (!ok) failed++;
+    else delete expected[p.id];
+  }
+  for (const missing of Object.keys(expected)) {
+    console.log(`FAIL  missing project: ${missing}`);
+    failed++;
+  }
+  const cashcraft = projects.find((p) => p.id === "cashcraft");
+  const fitOk = cashcraft?.fit === "contain";
+  console.log(`${fitOk ? "PASS" : "FAIL"}  cashcraft uses object-contain fitting`);
+  if (!fitOk) failed++;
+
   console.log(`\nRendered length: ${html.length} chars. Failures: ${failed}`);
 } catch (err) {
   console.error("SSR SMOKE TEST CRASHED:", err);
