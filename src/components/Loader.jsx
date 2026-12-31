@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
+/* Premium loading transition — progress ring, then a curtain lift. */
 export default function Loader() {
   const [progress, setProgress] = useState(0);
   const [done, setDone] = useState(false);
@@ -26,13 +27,16 @@ export default function Loader() {
     <AnimatePresence>
       {!done && (
         <motion.div
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.06 }}
-          transition={{ duration: 0.6, ease: "easeInOut" }}
+          initial={{ opacity: 1, y: 0 }}
+          exit={{ y: "-100%", borderBottomLeftRadius: "50% 8%", borderBottomRightRadius: "50% 8%" }}
+          transition={{ duration: 0.85, ease: [0.76, 0, 0.24, 1] }}
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-ink"
           aria-label="Loading"
         >
-          <div className="relative flex h-44 w-44 items-center justify-center">
+          <motion.div
+            exit={{ opacity: 0, y: -18, transition: { duration: 0.3, ease: "easeIn" } }}
+            className="relative flex h-44 w-44 items-center justify-center"
+          >
             {/* Rotating conic gradient ring */}
             <svg
               className="absolute inset-0 h-full w-full -rotate-90"
@@ -70,14 +74,17 @@ export default function Loader() {
             <motion.img
               src="/assets/mylogo.png"
               alt="Mayur Borse logo"
-              className="h-20 w-20 object-contain drop-shadow-lg"
-              animate={{ scale: [1, 1.06, 1] }}
+              className="h-16 w-auto object-contain opacity-90"
+              animate={{ scale: [1, 1.05, 1] }}
               transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
             />
-          </div>
+          </motion.div>
 
           {/* Progress label */}
-          <div className="mt-8 overflow-hidden">
+          <motion.div
+            exit={{ opacity: 0, transition: { duration: 0.2 } }}
+            className="mt-8 overflow-hidden"
+          >
             <motion.p
               key={progress}
               initial={{ y: 16, opacity: 0 }}
@@ -86,7 +93,7 @@ export default function Loader() {
             >
               {progress}%
             </motion.p>
-          </div>
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>

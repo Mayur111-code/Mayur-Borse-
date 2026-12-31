@@ -3,7 +3,36 @@ import PropTypes from "prop-types";
 import { motion, useMotionValue, useSpring, useTransform, useScroll } from "framer-motion";
 import { FiArrowUpRight, FiGithub } from "react-icons/fi";
 import { Reveal } from "../utils/motion";
+import { useGsap, gsap } from "../utils/gsap";
 import { projects } from "../data";
+
+/* Mouse spotlight overlay — CSS vars track the cursor inside the card. */
+function Spotlight({ dark = true }) {
+  return (
+    <div
+      className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-500 group-hover/feat:opacity-100 group-hover/card:opacity-100"
+      style={{
+        background: `radial-gradient(430px circle at var(--spot-x, 50%) var(--spot-y, 50%), ${
+          dark ? "rgba(110, 141, 255, 0.16)" : "rgba(46, 91, 255, 0.10)"
+        }, transparent 68%)`,
+      }}
+      aria-hidden="true"
+    />
+  );
+}
+
+/* Track cursor position as CSS custom props on the card container. */
+function useSpotlight() {
+  const ref = useRef(null);
+  const onSpotMove = (e) => {
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty("--spot-x", `${e.clientX - rect.left}px`);
+    el.style.setProperty("--spot-y", `${e.clientY - rect.top}px`);
+  };
+  return { ref, onSpotMove };
+}
 
 /* ------------------------------ tilt card ------------------------------ */
 
@@ -30,7 +59,13 @@ function TiltCard({ children, className = "", max = 7 }) {
       ref={ref}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
-      style={{ rotateX: rx, rotateY: ry, transformPerspective: 1200 }}
+      style={{
+        rotateX: rx,
+        rotateY: ry,
+        transformPerspective: 1200,
+        transformStyle: "preserve-3d",
+        perspective: "1200px",
+      }}
       className={className}
     >
       {children}
@@ -44,8 +79,39 @@ function FeaturedProject({ project, index }) {
   const reversed = index % 2 === 1;
   const contain = project.fit === "contain";
   const ref = useRef(null);
+  const mediaRef = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const imgY = useTransform(scrollYProgress, [0, 1], ["-4%", "4%"]);
+  const spot = useSpotlight();
+
+  /* Cinematic entrance: the visual un-masks like a curtain, info column rises. */
+  useGsap(() => {
+    gsap.fromTo(
+      mediaRef.current,
+      { clipPath: "inset(14% 10% 14% 10% round 40px)", opacity: 0.35, scale: 0.97 },
+      {
+        clipPath: "inset(0% 0% 0% 0% round 24px)",
+        opacity: 1,
+        scale: 1,
+        duration: 1.15,
+        ease: "power3.out",
+        clearProps: "clipPath,opacity,scale",
+        scrollTrigger: { trigger: ref.current, start: "top 78%" },
+      }
+    );
+    gsap.fromTo(
+      ref.current.querySelectorAll(".feat-info > *"),
+      { y: 34, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.85,
+        stagger: 0.08,
+        ease: "power3.out",
+        scrollTrigger: { trigger: ref.current, start: "top 72%" },
+      }
+    );
+  }, [project.id]);
 
   return (
     <Reveal className="group/feat">
@@ -59,17 +125,19 @@ function FeaturedProject({ project, index }) {
           max={4}
           className={`relative min-w-0 lg:col-span-7 ${reversed ? "lg:order-2" : "lg:order-1"}`}
         >
-          <a
-            href={project.live}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block overflow-hidden rounded-3xl border border-white/10 bg-ink-800 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]"
-            aria-label={`Visit ${project.name} live site`}
-          >
-            <div className="relative aspect-[16/10] overflow-hidden">
+          <div ref={mediaRef} className="relative aspect-[16/10]" style={{ transformStyle: "preserve-3d" }}>
+            <a
+              ref={spot.ref}
+              onPointerMove={spot.onSpotMove}
+              href={project.live}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="absolute inset-0 block overflow-hidden rounded-3xl border border-white/10 bg-ink-800 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]"
+              aria-label={`Visit ${project.name} live site`}
+            >
               {contain ? (
                 /* Logos / artwork with UI detail — centered, never cropped */
-                <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(46,91,255,0.10),transparent_62%)] p-8 sm:p-12">
+                <span className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(46,91,255,0.10),transparent_62%)] p-8 sm:p-12">
                   <motion.img
                     src={project.image}
                     alt={`${project.name} preview`}
@@ -77,7 +145,7 @@ function FeaturedProject({ project, index }) {
                     decoding="async"
                     className="max-h-full max-w-full object-contain transition-transform duration-700 ease-out group-hover/feat:scale-[1.04]"
                   />
-                </div>
+                </span>
               ) : (
                 /* Full-bleed covers — consistent 16/10 crop, anchored to the top UI */
                 <motion.img
@@ -91,19 +159,26 @@ function FeaturedProject({ project, index }) {
                   className="absolute inset-x-0 -top-[5%] h-[110%] w-full scale-[1.02] object-cover object-top transition-transform duration-700 ease-out group-hover/feat:scale-[1.05]"
                 />
               )}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/70 via-transparent to-transparent opacity-80 transition-opacity duration-500 group-hover/feat:opacity-40" />
-              <span className="absolute left-5 top-5 rounded-full border border-white/15 bg-ink-950/60 px-3 py-1.5 text-[0.66rem] font-bold uppercase tracking-[0.16em] text-white/90 backdrop-blur">
-                {project.category}
+              <span className="pointer-events-none absolute inset-0 block bg-gradient-to-t from-ink-950/70 via-transparent to-transparent opacity-80 transition-opacity duration-500 group-hover/feat:opacity-40" />
+              <Spotlight />
+            </a>
+            {/* Floating 3D layer — these genuinely lift above the image on tilt */}
+            <span
+              className="pointer-events-none absolute left-5 top-5 z-20 rounded-full border border-white/15 bg-ink-950/60 px-3 py-1.5 text-[0.66rem] font-bold uppercase tracking-[0.16em] text-white/90 backdrop-blur"
+              style={{ transform: "translateZ(46px)" }}
+            >
+              {project.category}
+            </span>
+            <span className="pointer-events-none absolute bottom-5 right-5 z-20" style={{ transform: "translateZ(60px)" }} aria-hidden="true">
+              <span className="grid size-12 scale-75 place-items-center rounded-full bg-accent text-white opacity-0 shadow-lift transition-all duration-500 group-hover/feat:scale-100 group-hover/feat:opacity-100">
+                <FiArrowUpRight className="size-5" />
               </span>
-              <span className="absolute bottom-5 right-5 grid size-12 scale-75 place-items-center rounded-full bg-accent text-white opacity-0 shadow-lift transition-all duration-500 group-hover/feat:scale-100 group-hover/feat:opacity-100">
-                <FiArrowUpRight className="size-5" aria-hidden="true" />
-              </span>
-            </div>
-          </a>
+            </span>
+          </div>
         </TiltCard>
 
         {/* Copy */}
-        <div className={`min-w-0 lg:col-span-5 ${reversed ? "lg:order-1" : "lg:order-2"}`}>
+        <div className={`feat-info min-w-0 lg:col-span-5 ${reversed ? "lg:order-1" : "lg:order-2"}`}>
           <p className="font-grotesk text-sm font-bold tracking-widest text-accent-light">
             {String(index + 1).padStart(2, "0")} — {project.tagline}
           </p>
@@ -162,6 +237,23 @@ function FeaturedProject({ project, index }) {
 
 function SmallProject({ project, index }) {
   const contain = project.fit === "contain";
+  const spot = useSpotlight();
+  const mediaRef = useRef(null);
+
+  useGsap(() => {
+    gsap.fromTo(
+      mediaRef.current,
+      { clipPath: "inset(12% 8% 12% 8% round 28px)", opacity: 0.4 },
+      {
+        clipPath: "inset(0% 0% 0% 0% round 0px)",
+        opacity: 1,
+        duration: 0.9,
+        ease: "power3.out",
+        scrollTrigger: { trigger: mediaRef.current, start: "top 88%" },
+      }
+    );
+  }, [project.id]);
+
   return (
     <Reveal delay={0.06 * (index % 3)}>
       <motion.article
@@ -170,12 +262,15 @@ function SmallProject({ project, index }) {
         className="group/card flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] transition-colors duration-500 hover:border-accent/40 hover:bg-white/[0.05]"
       >
         <a
+          ref={spot.ref}
+          onPointerMove={spot.onSpotMove}
           href={project.live}
           target="_blank"
           rel="noopener noreferrer"
           className="relative block aspect-[16/10] overflow-hidden bg-ink-800"
           aria-label={`Visit ${project.name} live site`}
         >
+          <span ref={mediaRef} className="absolute inset-0 block">
           {contain ? (
             <span className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(46,91,255,0.10),transparent_62%)] p-7">
               <img
@@ -197,6 +292,8 @@ function SmallProject({ project, index }) {
               className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover/card:scale-105"
             />
           )}
+          </span>
+          <Spotlight />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/70 via-transparent to-transparent" />
           <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-ink-950/60 px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.14em] text-white/90 backdrop-blur">
             {project.category}
@@ -345,4 +442,12 @@ FeaturedProject.propTypes = {
 SmallProject.propTypes = {
   project: projectShape.isRequired,
   index: PropTypes.number.isRequired,
+};
+
+Spotlight.propTypes = {
+  dark: PropTypes.bool,
+};
+
+Spotlight.defaultProps = {
+  dark: true,
 };

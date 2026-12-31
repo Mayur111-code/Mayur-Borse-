@@ -9,7 +9,6 @@ import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import Loader from "./components/Loader";
 import ScrollProgress from "./components/ScrollProgress";
-import CustomCursor from "./utils/CursorAnimation";
 
 export default function App() {
   return (
@@ -17,8 +16,7 @@ export default function App() {
       <div className="font-sora scroll-smooth relative overflow-x-clip">
         <Loader />
         <ScrollProgress />
-        <CustomCursor />
-        <Navbar />
+          <Navbar />
         <main className="relative">
           <Home />
           <About />

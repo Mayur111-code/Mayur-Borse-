@@ -35,4 +35,13 @@ export default [
       ],
     },
   },
+  {
+    // React Three Fiber: lower-case three.js elements are valid custom elements
+    files: ['src/components/three/**/*.{js,jsx}'],
+    rules: {
+      'react/no-unknown-property': 'off',
+      'react/prop-types': 'off',
+      'react/jsx-uses-react': 'off',
+    },
+  },
 ]

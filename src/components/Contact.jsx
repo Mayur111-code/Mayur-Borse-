@@ -4,6 +4,7 @@ import emailjs from "emailjs-com";
 import { FiSend, FiLoader, FiCheckCircle, FiAlertCircle } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 import { Reveal, TextReveal } from "../utils/motion";
+import Magnetic from "../utils/Magnetic";
 import { EMAIL, IDENTITY } from "../data";
 
 /* EmailJS configuration — unchanged (do not modify) */
@@ -88,9 +89,10 @@ export default function Contact() {
             </p>
           </Reveal>
           <Reveal delay={0.4}>
+            <Magnetic className="mt-9 block text-center sm:inline-block">
             <a
               href={`mailto:${EMAIL}`}
-              className="group mt-9 inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/[0.04] px-7 py-4 font-grotesk text-base font-semibold text-white transition-all duration-300 hover:border-accent hover:bg-accent hover:shadow-lift sm:text-lg"
+              className="group inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/[0.04] px-7 py-4 font-grotesk text-base font-semibold text-white transition-all duration-300 hover:border-accent hover:bg-accent hover:shadow-lift sm:text-lg"
             >
               <span className="relative flex size-2.5" aria-hidden="true">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
@@ -98,6 +100,7 @@ export default function Contact() {
               </span>
               {EMAIL}
             </a>
+            </Magnetic>
           </Reveal>
         </div>
 
@@ -207,23 +210,25 @@ export default function Contact() {
                   className="input-base-dark resize-y"
                 />
               </div>
-              <button
-                type="submit"
-                disabled={sending}
-                className="btn-primary group mt-7 w-full disabled:cursor-not-allowed disabled:opacity-70"
-              >
-                {sending ? (
-                  <>
-                    <FiLoader className="size-4 animate-spin" aria-hidden="true" />
-                    Sending…
-                  </>
-                ) : (
-                  <>
-                    Send Message
-                    <FiSend className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-                  </>
-                )}
-              </button>
+              <Magnetic className="mt-7 block" maxShift={6}>
+                <button
+                  type="submit"
+                  disabled={sending}
+                  className="btn-primary group w-full disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {sending ? (
+                    <>
+                      <FiLoader className="size-4 animate-spin" aria-hidden="true" />
+                      Sending…
+                    </>
+                  ) : (
+                    <>
+                      Send Message
+                      <FiSend className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                    </>
+                  )}
+                </button>
+              </Magnetic>
               <p className="mt-4 text-center text-xs text-white/35">
                 Powered by EmailJS — your message goes straight to my inbox.
               </p>
