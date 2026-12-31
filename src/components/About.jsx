@@ -57,13 +57,6 @@ export default function About() {
       ease: "none",
       scrollTrigger: { trigger: quoteRef.current, start: "top 90%", end: "bottom 45%", scrub: 0.7 },
     });
-    gsap.utils.toArray(".about-chip").forEach((chip, i) => {
-      gsap.to(chip, {
-        y: i % 2 === 0 ? -40 : 46,
-        ease: "none",
-        scrollTrigger: { trigger: rootRef.current, start: "top 60%", end: "bottom 40%", scrub: 0.9 },
-      });
-    });
   }, []);
 
   return (
@@ -102,25 +95,8 @@ export default function About() {
               </dl>
             </Reveal>
 
-            {/* Layered floating decor — subtle depth around the rail */}
-            <div className="pointer-events-none absolute -left-6 top-40 hidden xl:block" aria-hidden="true">
-              <div className="about-chip glass-card px-4 py-3">
-                <p className="text-[0.6rem] font-bold uppercase tracking-[0.18em] text-ink/40">Now shipping</p>
-                <p className="mt-1 font-grotesk text-sm font-bold text-ink">SaaS · AI products</p>
-              </div>
-            </div>
-            <div className="pointer-events-none absolute -right-4 top-[24rem] hidden xl:block" aria-hidden="true">
-              <div className="about-chip glass-card px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <span className="grid size-8 place-items-center rounded-lg bg-ink text-[0.62rem] font-bold text-white">GT</span>
-                  <div>
-                    <p className="text-[0.6rem] font-bold uppercase tracking-[0.18em] text-ink/40">Founder of</p>
-                    <p className="font-grotesk text-sm font-bold text-ink">SSS Grow Tech</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
+            {/* Floating status chips — in normal flow below the rail content,
+                so they can never overlap the heading, facts or links */}
             <Reveal delay={0.45}>
               <a
                 href={IDENTITY.linkedin}
@@ -131,6 +107,26 @@ export default function About() {
                 Connect on LinkedIn
                 <FiArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
               </a>
+            </Reveal>
+
+            {/* Floating status chips — in normal flow below the rail content,
+                so they can never overlap the heading, facts or links */}
+            <Reveal delay={0.55} className="hidden xl:block">
+              <div className="mt-10 flex flex-wrap items-stretch gap-3" aria-hidden="true">
+                <div className="animate-float glass-card px-4 py-3">
+                  <p className="text-[0.6rem] font-bold uppercase tracking-[0.18em] text-ink/40">Now shipping</p>
+                  <p className="mt-1 font-grotesk text-sm font-bold text-ink">SaaS · AI products</p>
+                </div>
+                <div className="animate-float glass-card px-4 py-3 [animation-delay:-3.2s]">
+                  <div className="flex items-center gap-2">
+                    <span className="grid size-8 place-items-center rounded-lg bg-ink text-[0.62rem] font-bold text-white">GT</span>
+                    <div>
+                      <p className="text-[0.6rem] font-bold uppercase tracking-[0.18em] text-ink/40">Founder of</p>
+                      <p className="font-grotesk text-sm font-bold text-ink">SSS Grow Tech</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </Reveal>
           </div>
 
