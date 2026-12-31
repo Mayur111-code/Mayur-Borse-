@@ -107,7 +107,7 @@ export default function Navbar() {
                     href={`#${link.id}`}
                     onClick={go(link.id)}
                     aria-current={isActive ? "true" : undefined}
-                    className={`relative z-10 block rounded-full px-4 py-2 text-[0.86rem] font-medium transition-colors duration-300 ${
+                    className={`nav-link ${
                       isActive ? "text-white" : "text-ink/60 hover:text-ink"
                     }`}
                   >

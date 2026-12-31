@@ -1,5 +1,7 @@
+import { useRef } from "react";
 import { FiArrowRight } from "react-icons/fi";
 import { Reveal, TextReveal } from "../utils/motion";
+import { useGsap, gsap } from "../utils/gsap";
 import { IDENTITY } from "../data";
 
 /* Only verified, non-invented milestones — drawn from the existing
@@ -42,8 +44,31 @@ const HIGHLIGHTS = [
 ];
 
 export default function Experience() {
+  const rootRef = useRef(null);
+  const lineRef = useRef(null);
+
+  /* The journey line literally draws itself as you scroll through the chapters. */
+  useGsap(() => {
+    if (!lineRef.current) return;
+    gsap.fromTo(
+      lineRef.current,
+      { scaleY: 0 },
+      {
+        scaleY: 1,
+        transformOrigin: "top",
+        ease: "none",
+        scrollTrigger: {
+          trigger: lineRef.current,
+          start: "top 72%",
+          end: "bottom 55%",
+          scrub: 0.6,
+        },
+      }
+    );
+  }, []);
+
   return (
-    <section id="journey" className="relative overflow-hidden bg-mist py-24 sm:py-28 lg:py-32" aria-label="Experience and founder journey">
+    <section id="journey" ref={rootRef} className="relative overflow-hidden bg-mist py-24 sm:py-28 lg:py-32" aria-label="Experience and founder journey">
       <div className="section-shell">
         <div className="grid gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
           {/* Intro rail */}
@@ -87,6 +112,12 @@ export default function Experience() {
 
           {/* Timeline */}
           <ol className="relative space-y-10 border-l border-dashed border-ink/15 pl-8 sm:pl-10">
+            {/* GSAP-drawn progress line riding over the dashed rail */}
+            <span
+              ref={lineRef}
+              className="absolute -left-px top-0 h-full w-[2px] origin-top bg-gradient-to-b from-accent via-accent/60 to-accent/5"
+              aria-hidden="true"
+            />
             {MILESTONES.map((m, i) => (
               <Reveal key={m.step} delay={0.08 * i} as="li" className="relative">
                   {/* Node */}
@@ -94,6 +125,7 @@ export default function Experience() {
                     className="absolute -left-[2.65rem] top-1.5 grid size-[1.15rem] place-items-center sm:-left-[3.15rem]"
                     aria-hidden="true"
                   >
+                    <span className="absolute inset-0 animate-ping rounded-full bg-accent/25 [animation-duration:2.6s]" />
                     <span className="absolute inset-0 rounded-full bg-accent/15" />
                     <span className="relative size-2 rounded-full bg-accent ring-4 ring-mist" />
                   </span>

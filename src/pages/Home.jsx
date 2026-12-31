@@ -1,8 +1,12 @@
 import { motion } from "framer-motion";
 import PropTypes from "prop-types";
+import { useRef } from "react";
 import { FiArrowDownRight, FiArrowUpRight, FiDownload } from "react-icons/fi";
 import { HiOutlineSparkles } from "react-icons/hi2";
 import Marquee from "../components/Marquee";
+import Hero3D from "../components/Hero3D";
+import Magnetic from "../utils/Magnetic";
+import { useGsap, gsap } from "../utils/gsap";
 import { IDENTITY, SOCIALS, RESUME_PATH } from "../data";
 import { TextReveal } from "../utils/motion";
 
@@ -44,19 +48,62 @@ function SocialButton({ label, url, icon: Icon }) {
 }
 
 export default function Home() {
+  const rootRef = useRef(null);
+  const copyRef = useRef(null);
+  const portraitRef = useRef(null);
+
+  /* Cinematic scroll parallax — copy lifts, portrait sinks slightly,
+     chips drift at their own rate. Desktop + motion-safe only (see useGsap). */
+  useGsap(() => {
+    gsap.to(copyRef.current, {
+      yPercent: -7,
+      opacity: 0.35,
+      ease: "none",
+      scrollTrigger: {
+        trigger: rootRef.current,
+        start: "top top",
+        end: "75% top",
+        scrub: 0.6,
+      },
+    });
+    gsap.to(portraitRef.current, {
+      y: 60,
+      ease: "none",
+      scrollTrigger: {
+        trigger: rootRef.current,
+        start: "top top",
+        end: "bottom top",
+        scrub: 0.6,
+      },
+    });
+    gsap.utils.toArray(".hero-chip").forEach((chip, i) => {
+      gsap.to(chip, {
+        y: i % 2 === 0 ? -46 : 52,
+        ease: "none",
+        scrollTrigger: {
+          trigger: rootRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.8,
+        },
+      });
+    });
+  }, []);
+
   return (
     <section id="home" className="relative overflow-hidden bg-white pt-32 pb-10 sm:pt-36 lg:pt-40" aria-label="Introduction">
-      {/* Background: faint grid + two soft accent blobs */}
-      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+      {/* Background: faint grid, soft accent blobs, lazy 3D constellation */}
+      <div className="pointer-events-none absolute inset-0 -z-20" aria-hidden="true">
         <div className="absolute inset-0 bg-grid [mask-image:radial-gradient(ellipse_70%_60%_at_50%_35%,black,transparent)]" />
         <div className="absolute -top-24 right-[-8%] h-[26rem] w-[26rem] rounded-full bg-accent/[0.10] blur-[110px] animate-blob" />
         <div className="absolute bottom-[-12%] left-[-10%] h-[22rem] w-[22rem] rounded-full bg-accent/[0.07] blur-[120px] animate-blob [animation-delay:-6s]" />
       </div>
+      <Hero3D />
 
       <div className="section-shell">
         <div className="grid items-center gap-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 xl:gap-16">
           {/* ------------------------------- Copy ------------------------------- */}
-          <div className="min-w-0">
+          <div ref={copyRef} className="min-w-0">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -97,14 +144,18 @@ export default function Home() {
               transition={{ duration: 0.7, delay: BASE_DELAY + 0.62, ease: EASE }}
               className="mt-9 flex flex-wrap items-center gap-4"
             >
-              <a href="#projects" className="btn-primary group">
-                Explore My Work
-                <FiArrowDownRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" aria-hidden="true" />
-              </a>
-              <a href="#contact" className="btn-ghost group">
-                Let&apos;s Connect
-                <HiOutlineSparkles className="size-4 text-accent transition-transform duration-300 group-hover:scale-110" aria-hidden="true" />
-              </a>
+              <Magnetic>
+                <a href="#projects" className="btn-primary group">
+                  Explore My Work
+                  <FiArrowDownRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" aria-hidden="true" />
+                </a>
+              </Magnetic>
+              <Magnetic>
+                <a href="#contact" className="btn-ghost group">
+                  Let&apos;s Connect
+                  <HiOutlineSparkles className="size-4 text-accent transition-transform duration-300 group-hover:scale-110" aria-hidden="true" />
+                </a>
+              </Magnetic>
               <a
                 href={RESUME_PATH}
                 download
@@ -137,6 +188,7 @@ export default function Home() {
             transition={{ duration: 0.9, delay: BASE_DELAY + 0.35, ease: EASE }}
             className="relative mx-auto w-full max-w-[24rem] lg:max-w-[26rem]"
           >
+            <div ref={portraitRef} className="relative">
             {/* Decorative frame */}
             <div className="absolute -inset-3 rounded-[2.2rem] border border-dashed border-accent/30" aria-hidden="true" />
             <div className="absolute -inset-3 translate-x-3 translate-y-3 rounded-[2.2rem] bg-accent/[0.06]" aria-hidden="true" />
@@ -165,7 +217,7 @@ export default function Home() {
 
             {/* Floating chips */}
             <motion.div
-              className="absolute -left-4 top-8 hidden sm:block sm:-left-8"
+              className="hero-chip absolute -left-4 top-8 hidden sm:block sm:-left-8"
               animate={{ y: [0, -10, 0] }}
               transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
               aria-hidden="true"
@@ -183,7 +235,7 @@ export default function Home() {
             </motion.div>
 
             <motion.div
-              className="absolute -right-3 top-[46%] hidden sm:block sm:-right-6"
+              className="hero-chip absolute -right-3 top-[46%] hidden sm:block sm:-right-6"
               animate={{ y: [0, 10, 0] }}
               transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }}
               aria-hidden="true"
@@ -198,9 +250,30 @@ export default function Home() {
                 </div>
               </div>
             </motion.div>
+            </div>
           </motion.div>
         </div>
       </div>
+
+      {/* Scroll cue */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1, delay: BASE_DELAY + 1.1 }}
+        className="pointer-events-none mt-10 hidden justify-center lg:flex"
+        aria-hidden="true"
+      >
+        <div className="flex flex-col items-center gap-2 text-ink/35">
+          <span className="text-[0.62rem] font-bold uppercase tracking-[0.28em]">Scroll</span>
+          <span className="relative block h-9 w-px overflow-hidden bg-ink/15">
+            <motion.span
+              className="absolute inset-x-0 top-0 h-3 bg-accent"
+              animate={{ y: [-12, 36] }}
+              transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+            />
+          </span>
+        </div>
+      </motion.div>
 
       {/* Tech marquee */}
       <motion.div

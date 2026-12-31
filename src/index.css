@@ -183,6 +183,38 @@
   .dot-text {
     @apply font-grotesk font-bold tracking-tight text-ink;
   }
+
+  /* Animated dashed connector lines (skills constellation) */
+  .conn-line {
+    stroke-dashoffset: 0;
+    animation: dash-flow 7s linear infinite;
+  }
+
+  /* Navbar hover underline (inactive links) */
+  .nav-link {
+    @apply relative z-10 block rounded-full px-4 py-2 text-[0.86rem] font-medium transition-colors duration-300;
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 0.28rem;
+    height: 1.5px;
+    background: #2e5bff;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nav-link:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -80;
+  }
 }
 
 /* Respect reduced motion preferences */
